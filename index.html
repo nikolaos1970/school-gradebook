@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#183b56">
+  <meta name="description" content="Τοπικό, ιδιωτικό σχολικό βαθμολόγιο για Android.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Σχολικό Βαθμολόγιο</title>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="brand-mark">Β</div>
+      <p class="eyebrow">ΙΔΙΩΤΙΚΟ ΒΑΘΜΟΛΟΓΙΟ</p>
+      <h1 id="lockTitle">Καλώς ήρθες</h1>
+      <p id="lockHelp" class="muted">Δημιούργησε έναν προσωπικό κωδικό PIN για την προστασία των δεδομένων.</p>
+      <form id="lockForm">
+        <label for="pinInput">Κωδικός PIN (τουλάχιστον 6 ψηφία)</label>
+        <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" minlength="6" maxlength="32" autocomplete="off" required>
+        <label id="pinConfirmLabel" for="pinConfirm" hidden>Επιβεβαίωση PIN</label>
+        <input id="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]*" minlength="6" maxlength="32" autocomplete="off" hidden>
+        <p id="lockError" class="error" role="alert"></p>
+        <button class="primary full" type="submit" id="lockSubmit">Δημιουργία PIN</button>
+      </form>
+      <p class="tiny muted">Τα δεδομένα αποθηκεύονται κρυπτογραφημένα σε αυτή τη συσκευή. Μην ξεχάσεις το PIN σου.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark small">Β</div>
+        <div><strong>Σχολικό Βαθμολόγιο</strong><small id="activeContext">Τοπική εφαρμογή</small></div>
+      </div>
+      <button id="lockNow" class="icon-button" title="Κλείδωμα εφαρμογής" aria-label="Κλείδωμα">⌑</button>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">ΟΡΓΑΝΩΣΗ ΜΑΘΗΤΩΝ</p>
+          <h1>Το βαθμολόγιό σου</h1>
+          <p class="muted">Απλό, ιδιωτικό και διαθέσιμο χωρίς σύνδεση.</p>
+        </div>
+        <div class="avatar">Β</div>
+      </section>
+
+      <section class="panel selectors">
+        <div class="section-heading"><div><p class="eyebrow">ΤΡΕΧΟΥΣΑ ΚΑΤΑΣΤΑΣΗ</p><h2>Σχολικό έτος & μάθημα</h2></div></div>
+        <div class="field-grid">
+          <div class="field"><label for="yearSelect">Σχολικό έτος</label><select id="yearSelect"></select></div>
+          <div class="field"><label for="classSelect">Τάξη / Τμήμα</label><select id="classSelect"></select></div>
+          <div class="field"><label for="subjectSelect">Μάθημα</label><select id="subjectSelect"></select></div>
+        </div>
+        <div class="toolbar wrap">
+          <button id="addYear" class="secondary">＋ Σχολικό έτος</button>
+          <button id="addClass" class="secondary">＋ Τάξη / Τμήμα</button>
+          <button id="addSubject" class="secondary">＋ Μάθημα</button>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card"><span>ΜΑΘΗΤΕΣ</span><strong id="studentCount">0</strong><small>στο τμήμα</small></div>
+        <div class="stat-card"><span>ΒΑΘΜΟΛΟΓΙΚΑ ΠΕΔΙΑ</span><strong id="fieldCount">0</strong><small>στο μάθημα</small></div>
+        <div class="stat-card"><span>ΚΑΤΑΧΩΡΗΣΕΙΣ</span><strong id="gradeCount">0</strong><small>βαθμοί</small></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading roster-heading">
+          <div><p class="eyebrow">ΜΑΘΗΤΟΛΟΓΙΟ</p><h2>Μαθητές</h2></div>
+          <button id="addStudent" class="primary">＋ Προσθήκη</button>
+        </div>
+        <div class="search-row"><input id="studentSearch" type="search" placeholder="Αναζήτηση με όνομα ή Α.Μ."></div>
+        <div id="studentList" class="student-list"></div>
+        <div id="emptyStudents" class="empty-state" hidden><div class="empty-icon">＋</div><strong>Δεν υπάρχουν μαθητές ακόμη</strong><p>Πρόσθεσε τον πρώτο μαθητή στο τμήμα.</p></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">ΠΑΡΑΜΕΤΡΟΠΟΙΗΣΗ</p><h2>Πεδία βαθμολογίας</h2></div></div>
+        <p class="muted compact">Τα πεδία είναι προσαρμόσιμα ανά μάθημα. Η αφαίρεση πεδίου διαγράφει και τους αντίστοιχους βαθμούς.</p>
+        <div id="fieldList" class="field-list"></div>
+        <div class="toolbar wrap">
+          <button id="addGradeField" class="secondary">＋ Νέο πεδίο</button>
+          <button id="restoreFields" class="ghost">Επαναφορά αρχικών πεδίων</button>
+        </div>
+      </section>
+
+      <section class="panel safety-panel">
+        <div class="section-heading"><div><p class="eyebrow">ΑΣΦΑΛΕΙΑ & ΑΡΧΕΙΟ</p><h2>Δεδομένα</h2></div><span class="secure-pill">● Κρυπτογραφημένα</span></div>
+        <p class="muted compact">Δημιούργησε τακτικά αντίγραφα ασφαλείας. Το αρχείο backup προστατεύεται με το PIN σου.</p>
+        <div class="toolbar wrap">
+          <button id="exportBackup" class="primary">↓ Εξαγωγή backup</button>
+          <button id="importBackup" class="secondary">↑ Επαναφορά backup</button>
+          <input id="backupFile" type="file" accept=".sgb,.json,application/json" hidden>
+        </div>
+        <div class="toolbar wrap">
+          <button id="exportCsv" class="secondary">Εξαγωγή βαθμολογίας CSV</button>
+          <button id="editPin" class="ghost">Αλλαγή PIN</button>
+        </div>
+        <p class="tiny muted">Η εφαρμογή δεν στέλνει δεδομένα σε διακομιστή. Η διαγραφή δεδομένων περιήγησης ή η απεγκατάσταση/εκκαθάριση του browser μπορεί να τα διαγράψει.</p>
+      </section>
+      <footer>Σχολικό Βαθμολόγιο · Έκδοση 1.0 · Τα δεδομένα παραμένουν στη συσκευή σου.</footer>
+    </main>
+  </div>
+
+  <dialog id="studentDialog">
+    <form id="studentForm" method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">ΚΑΡΤΕΛΑ ΜΑΘΗΤΗ</p><h2 id="studentDialogTitle">Νέος μαθητής</h2></div><button type="button" class="close-button" data-close="studentDialog">×</button></div>
+      <input type="hidden" id="studentId">
+      <div class="field-grid">
+        <div class="field"><label for="studentNumber">Αύξων αριθμός</label><input id="studentNumber" type="number" min="1"></div>
+        <div class="field"><label for="studentAm">Αριθμός μητρώου</label><input id="studentAm" type="text"></div>
+        <div class="field"><label for="studentSurname">Επώνυμο *</label><input id="studentSurname" required></div>
+        <div class="field"><label for="studentName">Όνομα *</label><input id="studentName" required></div>
+        <div class="field"><label for="studentFather">Όνομα πατέρα</label><input id="studentFather"></div>
+        <div class="field"><label for="studentMother">Όνομα μητέρας</label><input id="studentMother"></div>
+      </div>
+      <div class="field"><label for="studentNotes">Παρατηρήσεις</label><textarea id="studentNotes" rows="2"></textarea></div>
+      <div class="field"><label for="studentOther">Άλλο</label><textarea id="studentOther" rows="2"></textarea></div>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close="studentDialog">Ακύρωση</button><button type="submit" class="primary">Αποθήκευση</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="gradesDialog" class="wide-dialog">
+    <div class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">ΑΝΑΛΥΤΙΚΗ ΒΑΘΜΟΛΟΓΙΑ</p><h2 id="gradesStudentName">Μαθητής</h2><p id="gradesStudentMeta" class="muted compact"></p></div><button class="close-button" data-close="gradesDialog">×</button></div>
+      <div id="gradesEditor" class="grades-editor"></div>
+      <div class="dialog-actions"><button class="secondary" data-close="gradesDialog">Κλείσιμο</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="pinDialog">
+    <form id="pinForm" method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">ΑΣΦΑΛΕΙΑ</p><h2>Αλλαγή PIN</h2></div><button type="button" class="close-button" data-close="pinDialog">×</button></div>
+      <div class="field"><label for="oldPin">Τρέχον PIN</label><input id="oldPin" type="password" inputmode="numeric" required></div>
+      <div class="field"><label for="newPin">Νέο PIN (τουλάχιστον 6 ψηφία)</label><input id="newPin" type="password" inputmode="numeric" minlength="6" required></div>
+      <div class="field"><label for="newPinConfirm">Επιβεβαίωση νέου PIN</label><input id="newPinConfirm" type="password" inputmode="numeric" minlength="6" required></div>
+      <p id="pinError" class="error"></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close="pinDialog">Ακύρωση</button><button class="primary" type="submit">Αλλαγή PIN</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
