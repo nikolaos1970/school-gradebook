@@ -1,4 +1,4 @@
-/* School Gradebook 2.3.0 — local-first encrypted application. */
+/* School Gradebook 2.4.0 — local-first encrypted application. */
 'use strict';
 const $=id=>document.getElementById(id);let DB_NAME='school-gradebook-secure';const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1',DEMO_PIN='246810',DB_VERSION=1,STORE='vault',META_KEY='gradebook-meta-v1';
 const DEFAULT_FIELDS=['ΤΕΣΤ 1','ΤΕΣΤ 2','ΔΙΑΓΩΝΙΣΜΑ 1','ΤΕΣΤ 3','ΤΕΣΤ 4','ΔΙΑΓΩΝΙΣΜΑ 2','Α΄ ΤΕΤΡΑΜΗΝΟ','Β΄ ΤΕΤΡΑΜΗΝΟ'];
