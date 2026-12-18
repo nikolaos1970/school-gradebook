@@ -118,3 +118,43 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#mainNav [data-view="dashboard"]').click();
   await page.screenshot({ path: 'test-results/demo-dashboard.png', fullPage: true });
 });
+
+test('demo mode: seeded sample data, mandatory PIN change and isolated storage', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await expect(page.locator('#app')).toBeVisible({timeout:20000});
+  await expect(page.locator('#demoBanner')).toBeVisible();
+  await expect(page.locator('#pinDialog')).toBeVisible();
+  await expect(page.locator('#pinDialogTitle')).toContainText('Άλλαξε');
+  await expect(page.locator('#studentCount')).toHaveText('8');
+  await page.locator('#newPin').fill('135790');
+  await page.locator('#newPinConfirm').fill('135790');
+  await page.locator('#pinForm button.primary').click();
+  await expect(page.locator('#pinDialog')).not.toBeVisible();
+  await page.reload();
+  await expect(page.locator('#lockScreen')).toBeVisible();
+  await expect(page.locator('#pinInput')).toBeVisible();
+  await page.locator('#pinInput').fill('135790');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#studentCount')).toHaveText('8');
+});
+
+test('responsive layouts: phone, tablet and desktop keep key controls usable', async ({ browser }) => {
+  for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]) {
+    const context=await browser.newContext({viewport});
+    const page=await context.newPage();
+    await page.goto('/');
+    await page.locator('#pinInput').fill('246810');
+    await page.locator('#pinConfirm').fill('246810');
+    await page.locator('#lockSubmit').click();
+    await expect(page.locator('#app')).toBeVisible();
+    await expect(page.locator('#mainNav')).toBeVisible();
+    await page.locator('#mainNav [data-view="students"]').click();
+    await expect(page.locator('#addStudent')).toBeVisible();
+    const width=await page.evaluate(()=>document.documentElement.clientWidth);
+    const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
+    expect(width).toBe(viewport.width);
+    expect(scrollWidth-width).toBeLessThanOrEqual(2);
+    await context.close();
+  }
+});
