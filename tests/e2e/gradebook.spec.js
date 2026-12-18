@@ -4,6 +4,7 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
   await page.goto('/');
   await expect(page.locator('#lockScreen')).toBeVisible();
+  await expect(page.locator('#lockSubmit')).toBeEnabled();
   await page.locator('#pinInput').fill('246810');
   await page.locator('#pinConfirm').fill('246810');
   await page.locator('#lockSubmit').click();
@@ -57,6 +58,7 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
 
   await page.reload();
   await expect(page.locator('#lockScreen')).toBeVisible();
+  await expect(page.locator('#lockSubmit')).toBeEnabled();
   await page.locator('#pinInput').fill('246810');
   await page.locator('#lockSubmit').click();
   await page.waitForTimeout(500);
