@@ -41,7 +41,7 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   const grade = page.locator('.grade-cell').first();
   await grade.fill('18');
   await grade.press('Tab');
-  await expect(page.locator('#gradeBody')).toContainText('18');
+  await expect(page.locator('.grade-cell').first()).toHaveValue('18');
 
   await page.locator('#mainNav [data-view="calendar"]').click();
   await page.locator('#addCalendarEvent').click();
@@ -65,5 +65,5 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#exportBackup').click();
   const backup = await downloadPromise;
-  expect(backup.suggestedFilename()).toMatch(/school-gradebook-.*\\.sgb/);
+  expect(backup.suggestedFilename()).toMatch(/school-gradebook-.*\.sgb/);
 });
