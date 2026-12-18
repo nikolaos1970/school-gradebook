@@ -1,4 +1,4 @@
-const CACHE='school-gradebook-v2.1.0';
+const CACHE='school-gradebook-v2.2.0';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./version.json'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const asset of ASSETS){const response=await fetch(asset,{cache:'reload'});if(!response.ok)throw new Error('Failed to cache '+asset);await cache.put(asset,response)}if(!self.registration.active)await self.skipWaiting()})()));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
