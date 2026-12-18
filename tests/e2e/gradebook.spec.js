@@ -1,0 +1,120 @@
+const { test, expect } = require('@playwright/test');
+
+test('demo: setup, add school year, class, subject and rename class', async ({ page }) => {
+  page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
+  await page.goto('/');
+  await expect(page.locator('#lockScreen')).toBeVisible();
+  await expect(page.locator('#lockSubmit')).toBeEnabled();
+  await page.locator('#pinInput').fill('246810');
+  await page.locator('#pinConfirm').fill('246810');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+
+  page.once('dialog', dialog => dialog.accept('2027-2028'));
+  await page.locator('#addYearQuick').click();
+  await expect(page.locator('#yearSelect option:checked')).toHaveText('2027-2028');
+  page.once('dialog', dialog => dialog.accept('2027-2028 Demo'));
+  await page.locator('#renameYearButton').click();
+  await expect(page.locator('#yearSelect option:checked')).toHaveText('2027-2028 Demo');
+  page.once('dialog', dialog => dialog.accept('2028-2029'));
+  await page.locator('#addYearQuick').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteYearButton').click();
+  await expect(page.locator('#yearSelect option')).toHaveCount(2);
+  await page.locator('#yearSelect').selectOption({ label: '2027-2028 Demo' });
+
+  page.once('dialog', dialog => dialog.accept('Β΄ Γυμνασίου - Β1'));
+  await page.locator('#addClassQuick').click();
+  await expect(page.locator('#classSelect option')).toHaveText('Β΄ Γυμνασίου - Β1');
+
+  page.once('dialog', dialog => dialog.accept('Β΄ Γυμνασίου - Β3'));
+  await page.locator('#addClassQuick').click();
+  await expect(page.locator('#classSelect option')).toHaveCount(2);
+  await page.locator('#classSelect').selectOption({ label: 'Β΄ Γυμνασίου - Β3' });
+  await page.locator('#mainNav [data-view="students"]').click();
+  await page.locator('#addStudent').click();
+  await page.locator('#studentSurname').fill('Μαθητής Τμήματος');
+  await page.locator('#studentName').fill('Demo');
+  await page.locator('#studentForm .dialog-actions button.primary').click();
+  await expect(page.locator('#studentTable')).toContainText('Μαθητής Τμήματος Demo');
+  await page.locator('#mainNav [data-view="dashboard"]').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteClassButton').click();
+  await expect(page.locator('#classSelect option')).toHaveCount(1);
+  await expect(page.locator('#studentCount')).toHaveText('0');
+  await page.locator('#classSelect').selectOption({ label: 'Β΄ Γυμνασίου - Β1' });
+
+  page.once('dialog', dialog => dialog.accept('Νεοελληνική Γλώσσα'));
+  await page.locator('#addSubjectQuick').click();
+  await expect(page.locator('#subjectSelect option')).toHaveText('Νεοελληνική Γλώσσα');
+  page.once('dialog', dialog => dialog.accept('Μαθηματικά Demo'));
+  await page.locator('#addSubjectQuick').click();
+  await expect(page.locator('#subjectSelect option')).toHaveCount(2);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteSubjectButton').click();
+  await expect(page.locator('#subjectSelect option')).toHaveCount(1);
+  await expect(page.locator('#subjectSelect option').first()).toHaveText('Νεοελληνική Γλώσσα');
+
+  await page.locator('#mainNav [data-view="dashboard"]').click();
+  await page.locator('#renameClassButton').click();
+  await page.locator('#renameClassInput').fill('Β΄ Γυμνασίου - Β2');
+  await page.locator('#renameClassForm .dialog-actions button.primary').click();
+  await expect(page.locator('#classSelect option:checked')).toHaveText('Β΄ Γυμνασίου - Β2');
+  await expect(page.locator('#activeContext')).toContainText('Β΄ Γυμνασίου - Β2');
+
+  await page.locator('#mainNav [data-view="students"]').click();
+  await page.locator('#addStudent').click();
+  await page.locator('#studentSurname').fill('Δοκιμαστικός');
+  await page.locator('#studentName').fill('Μαθητής');
+  await page.locator('#studentForm .dialog-actions button.primary').click();
+  await expect(page.locator('#studentTable')).toContainText('Δοκιμαστικός Μαθητής');
+  await page.locator('#addStudent').click();
+  await page.locator('#studentSurname').fill('Προς Διαγραφή');
+  await page.locator('#studentName').fill('Δοκιμή');
+  await page.locator('#studentForm .dialog-actions button.primary').click();
+  await page.locator('#studentTable button[data-edit-student]').last().click();
+  await expect(page.locator('#deleteStudent')).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteStudent').click();
+  await expect(page.locator('#studentTable')).not.toContainText('Προς Διαγραφή');
+
+  await page.locator('#mainNav [data-view="grades"]').click();
+  await page.locator('#addAssessment').click();
+  await page.locator('#assessmentName').fill('Διαγώνισμα Demo');
+  await page.locator('#assessmentForm .dialog-actions button.primary').click();
+  const grade = page.locator('.grade-cell').first();
+  await grade.fill('18');
+  await grade.press('Tab');
+  await expect(page.locator('.grade-cell').first()).toHaveValue('18');
+
+  await page.locator('#mainNav [data-view="calendar"]').click();
+  await page.locator('#addCalendarEvent').click();
+  await page.locator('#eventTitle').fill('Δοκιμαστική υπενθύμιση');
+  await page.locator('#eventForm .dialog-actions button.primary').click();
+  await expect(page.locator('#dayEvents')).toContainText('Δοκιμαστική υπενθύμιση');
+
+  await page.reload();
+  await expect(page.locator('#lockScreen')).toBeVisible();
+  await expect(page.locator('#lockSubmit')).toBeEnabled();
+  await page.locator('#pinInput').fill('246810');
+  await page.locator('#lockSubmit').click();
+  try {
+    await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+  } catch (error) {
+    throw new Error('Re-unlock failed: ' + await page.locator('#lockError').textContent() + ' | ' + error.message);
+  }
+  await page.locator('#mainNav [data-view="students"]').click();
+  await expect(page.locator('#studentTable')).toContainText('Δοκιμαστικός Μαθητής');
+  await page.locator('#mainNav [data-view="grades"]').click();
+  await expect(page.locator('.grade-cell').first()).toHaveValue('18');
+  await page.locator('#mainNav [data-view="calendar"]').click();
+  await expect(page.locator('#dayEvents')).toContainText('Δοκιμαστική υπενθύμιση');
+
+  await page.locator('#mainNav [data-view="reports"]').click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportBackup').click();
+  const backup = await downloadPromise;
+  expect(backup.suggestedFilename()).toMatch(/school-gradebook-.*\.sgb/);
+  await page.locator('#mainNav [data-view="dashboard"]').click();
+  await page.screenshot({ path: 'test-results/demo-dashboard.png', fullPage: true });
+});
