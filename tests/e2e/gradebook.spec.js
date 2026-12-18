@@ -21,6 +21,7 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#addSubject').click();
   await expect(page.locator('#subjectSelect option')).toHaveText('Νεοελληνική Γλώσσα');
 
+  await page.locator('#mainNav [data-view="dashboard"]').click();
   await page.locator('#renameClassButton').click();
   await page.locator('#renameClassInput').fill('Β΄ Γυμνασίου - Β2');
   await page.locator('#renameClassForm button[type="submit"]').click();
