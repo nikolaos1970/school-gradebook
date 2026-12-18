@@ -1,147 +1,27 @@
 <!doctype html>
-<html lang="el">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#183b56">
-  <meta name="description" content="Τοπικό, ιδιωτικό σχολικό βαθμολόγιο για Android.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
-  <title>Σχολικό Βαθμολόγιο</title>
-</head>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b46"><meta name="description" content="Ιδιωτικό σχολικό βαθμολόγιο με τοπική κρυπτογραφημένη αποθήκευση"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><title>Σχολικό Βαθμολόγιο</title></head>
 <body>
-  <div id="lockScreen" class="lock-screen">
-    <div class="lock-card">
-      <div class="brand-mark">Β</div>
-      <p class="eyebrow">ΙΔΙΩΤΙΚΟ ΒΑΘΜΟΛΟΓΙΟ</p>
-      <h1 id="lockTitle">Καλώς ήρθες</h1>
-      <p id="lockHelp" class="muted">Δημιούργησε έναν προσωπικό κωδικό PIN για την προστασία των δεδομένων.</p>
-      <form id="lockForm">
-        <label for="pinInput">Κωδικός PIN (τουλάχιστον 6 ψηφία)</label>
-        <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" minlength="6" maxlength="32" autocomplete="off" required>
-        <label id="pinConfirmLabel" for="pinConfirm" hidden>Επιβεβαίωση PIN</label>
-        <input id="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]*" minlength="6" maxlength="32" autocomplete="off" hidden>
-        <p id="lockError" class="error" role="alert"></p>
-        <button class="primary full" type="submit" id="lockSubmit">Δημιουργία PIN</button>
-      </form>
-      <p class="tiny muted">Τα δεδομένα αποθηκεύονται κρυπτογραφημένα σε αυτή τη συσκευή. Μην ξεχάσεις το PIN σου.</p>
-    </div>
-  </div>
-
-  <div id="app" class="app-shell" hidden>
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark small">Β</div>
-        <div><strong>Σχολικό Βαθμολόγιο</strong><small id="activeContext">Τοπική εφαρμογή</small></div>
-      </div>
-      <button id="lockNow" class="icon-button" title="Κλείδωμα εφαρμογής" aria-label="Κλείδωμα">⌑</button>
-    </header>
-
-    <main>
-      <section class="welcome-row">
-        <div>
-          <p class="eyebrow">ΟΡΓΑΝΩΣΗ ΜΑΘΗΤΩΝ</p>
-          <h1>Το βαθμολόγιό σου</h1>
-          <p class="muted">Απλό, ιδιωτικό και διαθέσιμο χωρίς σύνδεση.</p>
-        </div>
-        <div class="avatar">Β</div>
-      </section>
-
-      <section class="panel selectors">
-        <div class="section-heading"><div><p class="eyebrow">ΤΡΕΧΟΥΣΑ ΚΑΤΑΣΤΑΣΗ</p><h2>Σχολικό έτος & μάθημα</h2></div></div>
-        <div class="field-grid">
-          <div class="field"><label for="yearSelect">Σχολικό έτος</label><select id="yearSelect"></select></div>
-          <div class="field"><label for="classSelect">Τάξη / Τμήμα</label><select id="classSelect"></select></div>
-          <div class="field"><label for="subjectSelect">Μάθημα</label><select id="subjectSelect"></select></div>
-        </div>
-        <div class="toolbar wrap">
-          <button id="addYear" class="secondary">＋ Σχολικό έτος</button>
-          <button id="addClass" class="secondary">＋ Τάξη / Τμήμα</button>
-          <button id="addSubject" class="secondary">＋ Μάθημα</button>
-        </div>
-      </section>
-
-      <section class="stats-grid">
-        <div class="stat-card"><span>ΜΑΘΗΤΕΣ</span><strong id="studentCount">0</strong><small>στο τμήμα</small></div>
-        <div class="stat-card"><span>ΒΑΘΜΟΛΟΓΙΚΑ ΠΕΔΙΑ</span><strong id="fieldCount">0</strong><small>στο μάθημα</small></div>
-        <div class="stat-card"><span>ΚΑΤΑΧΩΡΗΣΕΙΣ</span><strong id="gradeCount">0</strong><small>βαθμοί</small></div>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading roster-heading">
-          <div><p class="eyebrow">ΜΑΘΗΤΟΛΟΓΙΟ</p><h2>Μαθητές</h2></div>
-          <button id="addStudent" class="primary">＋ Προσθήκη</button>
-        </div>
-        <div class="search-row"><input id="studentSearch" type="search" placeholder="Αναζήτηση με όνομα ή Α.Μ."></div>
-        <div id="studentList" class="student-list"></div>
-        <div id="emptyStudents" class="empty-state" hidden><div class="empty-icon">＋</div><strong>Δεν υπάρχουν μαθητές ακόμη</strong><p>Πρόσθεσε τον πρώτο μαθητή στο τμήμα.</p></div>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">ΠΑΡΑΜΕΤΡΟΠΟΙΗΣΗ</p><h2>Πεδία βαθμολογίας</h2></div></div>
-        <p class="muted compact">Τα πεδία είναι προσαρμόσιμα ανά μάθημα. Η αφαίρεση πεδίου διαγράφει και τους αντίστοιχους βαθμούς.</p>
-        <div id="fieldList" class="field-list"></div>
-        <div class="toolbar wrap">
-          <button id="addGradeField" class="secondary">＋ Νέο πεδίο</button>
-          <button id="restoreFields" class="ghost">Επαναφορά αρχικών πεδίων</button>
-        </div>
-      </section>
-
-      <section class="panel safety-panel">
-        <div class="section-heading"><div><p class="eyebrow">ΑΣΦΑΛΕΙΑ & ΑΡΧΕΙΟ</p><h2>Δεδομένα</h2></div><span class="secure-pill">● Κρυπτογραφημένα</span></div>
-        <p class="muted compact">Δημιούργησε τακτικά αντίγραφα ασφαλείας. Το αρχείο backup προστατεύεται με το PIN σου.</p>
-        <div class="toolbar wrap">
-          <button id="exportBackup" class="primary">↓ Εξαγωγή backup</button>
-          <button id="importBackup" class="secondary">↑ Επαναφορά backup</button>
-          <input id="backupFile" type="file" accept=".sgb,.json,application/json" hidden>
-        </div>
-        <div class="toolbar wrap">
-          <button id="exportCsv" class="secondary">Εξαγωγή βαθμολογίας CSV</button>
-          <button id="editPin" class="ghost">Αλλαγή PIN</button>
-        </div>
-        <p class="tiny muted">Η εφαρμογή δεν στέλνει δεδομένα σε διακομιστή. Η διαγραφή δεδομένων περιήγησης ή η απεγκατάσταση/εκκαθάριση του browser μπορεί να τα διαγράψει.</p>
-      </section>
-      <footer>Σχολικό Βαθμολόγιο · Έκδοση 1.0 · Τα δεδομένα παραμένουν στη συσκευή σου.</footer>
-    </main>
-  </div>
-
-  <dialog id="studentDialog">
-    <form id="studentForm" method="dialog" class="dialog-form">
-      <div class="dialog-head"><div><p class="eyebrow">ΚΑΡΤΕΛΑ ΜΑΘΗΤΗ</p><h2 id="studentDialogTitle">Νέος μαθητής</h2></div><button type="button" class="close-button" data-close="studentDialog">×</button></div>
-      <input type="hidden" id="studentId">
-      <div class="field-grid">
-        <div class="field"><label for="studentNumber">Αύξων αριθμός</label><input id="studentNumber" type="number" min="1"></div>
-        <div class="field"><label for="studentAm">Αριθμός μητρώου</label><input id="studentAm" type="text"></div>
-        <div class="field"><label for="studentSurname">Επώνυμο *</label><input id="studentSurname" required></div>
-        <div class="field"><label for="studentName">Όνομα *</label><input id="studentName" required></div>
-        <div class="field"><label for="studentFather">Όνομα πατέρα</label><input id="studentFather"></div>
-        <div class="field"><label for="studentMother">Όνομα μητέρας</label><input id="studentMother"></div>
-      </div>
-      <div class="field"><label for="studentNotes">Παρατηρήσεις</label><textarea id="studentNotes" rows="2"></textarea></div>
-      <div class="field"><label for="studentOther">Άλλο</label><textarea id="studentOther" rows="2"></textarea></div>
-      <div class="dialog-actions"><button type="button" class="secondary" data-close="studentDialog">Ακύρωση</button><button type="submit" class="primary">Αποθήκευση</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="gradesDialog" class="wide-dialog">
-    <div class="dialog-form">
-      <div class="dialog-head"><div><p class="eyebrow">ΑΝΑΛΥΤΙΚΗ ΒΑΘΜΟΛΟΓΙΑ</p><h2 id="gradesStudentName">Μαθητής</h2><p id="gradesStudentMeta" class="muted compact"></p></div><button class="close-button" data-close="gradesDialog">×</button></div>
-      <div id="gradesEditor" class="grades-editor"></div>
-      <div class="dialog-actions"><button class="secondary" data-close="gradesDialog">Κλείσιμο</button></div>
-    </div>
-  </dialog>
-
-  <dialog id="pinDialog">
-    <form id="pinForm" method="dialog" class="dialog-form">
-      <div class="dialog-head"><div><p class="eyebrow">ΑΣΦΑΛΕΙΑ</p><h2>Αλλαγή PIN</h2></div><button type="button" class="close-button" data-close="pinDialog">×</button></div>
-      <div class="field"><label for="oldPin">Τρέχον PIN</label><input id="oldPin" type="password" inputmode="numeric" required></div>
-      <div class="field"><label for="newPin">Νέο PIN (τουλάχιστον 6 ψηφία)</label><input id="newPin" type="password" inputmode="numeric" minlength="6" required></div>
-      <div class="field"><label for="newPinConfirm">Επιβεβαίωση νέου PIN</label><input id="newPinConfirm" type="password" inputmode="numeric" minlength="6" required></div>
-      <p id="pinError" class="error"></p>
-      <div class="dialog-actions"><button type="button" class="secondary" data-close="pinDialog">Ακύρωση</button><button class="primary" type="submit">Αλλαγή PIN</button></div>
-    </form>
-  </dialog>
-  <div id="toast" class="toast" role="status"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+<div id="lockScreen" class="lock-screen"><div class="lock-card"><div class="brand-mark">ΣΒ</div><p class="eyebrow">ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ</p><h1 id="lockTitle">Καλώς ήρθες</h1><p id="lockHelp" class="muted">Δημιούργησε PIN για την προστασία των δεδομένων σου.</p><form id="lockForm"><label for="pinInput">PIN (6–32 ψηφία)</label><input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" minlength="6" maxlength="32" autocomplete="off" required><label id="pinConfirmLabel" for="pinConfirm" hidden>Επιβεβαίωση PIN</label><input id="pinConfirm" type="password" inputmode="numeric" minlength="6" maxlength="32" autocomplete="off" hidden><p id="lockError" class="error" role="alert"></p><button class="primary full" id="lockSubmit">Δημιουργία PIN</button></form><p class="tiny muted">Τα δεδομένα κρυπτογραφούνται και παραμένουν σε αυτή τη συσκευή. Φύλαξε το PIN και κράτησε αντίγραφα ασφαλείας.</p></div></div>
+<div id="app" class="app-shell" hidden>
+<aside class="sidebar"><div class="brand side-brand"><div class="brand-mark">ΣΒ</div><div><strong>Σχολικό Βαθμολόγιο</strong><small>PERSONAL EDITION</small></div></div><div class="side-label">ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ</div><nav id="mainNav"><button class="nav-item active" data-view="dashboard"><span>▦</span> Επισκόπηση</button><button class="nav-item" data-view="students"><span>♙</span> Μαθητές</button><button class="nav-item" data-view="grades"><span>▤</span> Βαθμολόγιο</button><button class="nav-item" data-view="calendar"><span>▦</span> Ημερολόγιο</button><button class="nav-item" data-view="reports"><span>▧</span> Αναφορές & δεδομένα</button><button class="nav-item" data-view="help"><span>ⓘ</span> Βοήθεια</button></nav><div class="sidebar-bottom"><div class="privacy-note"><span>●</span><div><b>Ιδιωτική αποθήκευση</b><small>Κρυπτογραφημένα στη συσκευή</small></div></div><button id="lockNow" class="nav-item lock-link"><span>⌑</span> Κλείδωμα</button></div></aside>
+<div class="main-area"><header class="topbar"><div><div class="mobile-brand">ΣΒ <b>Σχολικό Βαθμολόγιο</b></div><p id="pageKicker" class="eyebrow">ΚΑΛΩΣ ΗΡΘΕΣ</p><h1 id="pageTitle">Επισκόπηση</h1></div><div class="top-actions"><div class="context-chip"><span class="live-dot"></span><span id="activeContext">Τοπική εφαρμογή</span></div><button id="quickAdd" class="primary">＋ Νέα καταχώριση</button></div></header>
+<main>
+<section id="view-dashboard" class="view active"><div class="welcome-banner"><div><p class="eyebrow light">Η ΔΙΔΑΣΚΑΛΙΑ, ΟΡΓΑΝΩΜΕΝΑ</p><h2>Καλή συνέχεια!</h2><p>Όλα όσα χρειάζεσαι για την τάξη σου, σε ένα ασφαλές σημείο.</p></div><div class="banner-art">✦</div></div><div class="context-panel panel"><div class="panel-title"><div><p class="eyebrow">ΕΝΕΡΓΟ ΠΛΑΙΣΙΟ</p><h2>Σχολικό έτος και τάξη</h2></div><span class="subtle">Οι επιλογές εφαρμόζονται σε όλη την εφαρμογή</span></div><div class="selector-grid"><div class="field"><label for="yearSelect">Σχολικό έτος</label><select id="yearSelect"></select></div><div class="field"><label for="classSelect">Τάξη / Τμήμα</label><select id="classSelect"></select></div><div class="field"><label for="subjectSelect">Μάθημα</label><select id="subjectSelect"></select></div><div class="field selector-button"><label>&nbsp;</label><button id="manageStructure" class="secondary">＋ Διαχείριση δομής</button></div></div></div>
+<div class="stats-grid"><article class="stat-card"><div class="stat-icon blue">♙</div><div><span>ΜΑΘΗΤΕΣ</span><strong id="studentCount">0</strong><small>στο ενεργό τμήμα</small></div></article><article class="stat-card"><div class="stat-icon violet">▤</div><div><span>ΒΑΘΜΟΙ</span><strong id="gradeCount">0</strong><small>καταχωρισμένες αξιολογήσεις</small></div></article><article class="stat-card"><div class="stat-icon amber">◷</div><div><span>ΕΚΚΡΕΜΕΙΕΣ</span><strong id="pendingCount">0</strong><small>μαθητές χωρίς βαθμό στο πεδίο</small></div></article><article class="stat-card"><div class="stat-icon green">◉</div><div><span>ΜΕΣΟΣ ΟΡΟΣ</span><strong id="averageGrade">—</strong><small>στο ενεργό μάθημα</small></div></article></div>
+<div class="dashboard-grid"><section class="panel"><div class="panel-title"><div><p class="eyebrow">ΓΡΗΓΟΡΗ ΠΡΟΣΒΑΣΗ</p><h2>Πρόσφατη δραστηριότητα</h2></div><button class="text-button" data-goto="calendar">Ημερολόγιο →</button></div><div id="recentEvents" class="event-list"></div></section><section class="panel"><div class="panel-title"><div><p class="eyebrow">ΕΡΓΑΣΙΕΣ</p><h2>Γρήγορες ενέργειες</h2></div></div><div class="quick-actions"><button data-action="student"><span class="quick-icon blue">＋</span><span><b>Προσθήκη μαθητή</b><small>Νέα καρτέλα μαθητή</small></span><i>›</i></button><button data-action="assessment"><span class="quick-icon violet">▤</span><span><b>Νέα αξιολόγηση</b><small>Τεστ, εργασία ή διαγώνισμα</small></span><i>›</i></button><button data-action="event"><span class="quick-icon amber">◷</span><span><b>Νέα υπενθύμιση</b><small>Στο ημερολόγιο καθηγητή</small></span><i>›</i></button></div></section></div></section>
+<section id="view-students" class="view"><div class="section-toolbar"><div><h2>Μητρώο μαθητών</h2><p>Οι μαθητές του επιλεγμένου σχολικού έτους και τμήματος.</p></div><div class="toolbar"><button id="importStudents" class="secondary">↑ Εισαγωγή CSV</button><button id="addStudent" class="primary">＋ Προσθήκη μαθητή</button><input id="studentFile" type="file" accept=".csv,text/csv" hidden></div></div><div class="panel"><div class="table-toolbar"><input id="studentSearch" class="search-input" type="search" placeholder="⌕  Αναζήτηση ονόματος ή Α.Μ."><span id="studentResultCount" class="subtle"></span></div><div class="table-wrap"><table><thead><tr><th>Α/Α</th><th>Ονοματεπώνυμο</th><th>Αριθμός μητρώου</th><th>Μέσος όρος</th><th>Ενέργειες</th></tr></thead><tbody id="studentTable"></tbody></table></div><div id="emptyStudents" class="empty-state" hidden><div>♙</div><b>Δεν υπάρχουν μαθητές ακόμη</b><p>Πρόσθεσε μαθητές ή εισήγαγε μια λίστα CSV.</p></div></div></section>
+<section id="view-grades" class="view"><div class="section-toolbar"><div><h2>Βαθμολόγιο τάξης</h2><p>Συγκεντρωτική εικόνα αξιολογήσεων ανά μαθητή.</p></div><div class="toolbar"><button id="addAssessment" class="secondary">＋ Νέα αξιολόγηση</button><button id="printGrades" class="primary">Εκτύπωση / PDF</button></div></div><div class="panel"><div class="table-toolbar"><div class="field compact-field"><label for="gradeFieldSelect">Αξιολόγηση</label><select id="gradeFieldSelect"></select></div><span id="gradeSummary" class="subtle"></span></div><div class="table-wrap"><table class="grade-table"><thead id="gradeHead"></thead><tbody id="gradeBody"></tbody></table></div><p class="table-hint">Επίλεξε κελί για καταχώριση βαθμού. Επιτρεπτό εύρος 0–20.</p></div></section>
+<section id="view-calendar" class="view"><div class="section-toolbar"><div><h2>Ημερολόγιο καθηγητή</h2><p>Μαθήματα, διαγωνίσματα, εργασίες και προσωπικές υπενθυμίσεις.</p></div><button id="addCalendarEvent" class="primary">＋ Νέα καταχώριση</button></div><div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-head"><button id="prevMonth" class="icon-button">‹</button><h2 id="calendarMonth"></h2><button id="nextMonth" class="icon-button">›</button><button id="todayMonth" class="text-button">Σήμερα</button></div><div class="calendar-grid" id="calendarGrid"></div></section><section class="panel day-panel"><div class="panel-title"><div><p class="eyebrow">ΠΡΟΓΡΑΜΜΑ</p><h2 id="selectedDayTitle">Επιλεγμένη ημέρα</h2></div><button id="addDayEvent" class="icon-button">＋</button></div><div id="dayEvents" class="event-list"></div></section></div></section>
+<section id="view-reports" class="view"><div class="section-toolbar"><div><h2>Αναφορές & δεδομένα</h2><p>Εξαγωγή, αντίγραφα ασφαλείας και ρυθμίσεις εφαρμογής.</p></div></div><div class="report-grid"><section class="panel"><p class="eyebrow">ΑΝΑΦΟΡΕΣ</p><h2>Εξαγωγή βαθμολογίας</h2><p class="muted">Κατέβασε το βαθμολόγιο του ενεργού τμήματος σε μορφή CSV, κατάλληλη για Excel.</p><button id="exportExcel" class="primary">↓ Εξαγωγή Excel (.xlsx)</button><button id="importExcel" class="secondary">↑ Εισαγωγή Excel (.xlsx)</button><input id="excelFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button id="exportCsv" class="secondary">↓ Εξαγωγή CSV</button><button id="printReport" class="secondary">▧ Εκτύπωση αναφοράς / PDF</button></section><section class="panel"><p class="eyebrow">ΜΕΤΑΦΟΡΑ ΔΕΔΟΜΕΝΩΝ</p><h2>Αντίγραφο ασφαλείας</h2><p class="muted">Το πλήρες αρχείο backup είναι κρυπτογραφημένο με το PIN σου.</p><button id="exportBackup" class="primary">↓ Δημιουργία backup</button><button id="importBackup" class="secondary">↑ Επαναφορά backup</button><input id="backupFile" type="file" accept=".sgb,.json,application/json" hidden></section><section class="panel"><p class="eyebrow">ΑΣΦΑΛΕΙΑ</p><h2>Προστασία πρόσβασης</h2><p class="muted">Άλλαξε το PIN πρόσβασης. Η εφαρμογή κλειδώνει αυτόματα μετά από αδράνεια.</p><button id="editPin" class="secondary">Αλλαγή PIN</button><div class="security-status"><span class="live-dot"></span> Κρυπτογραφημένη τοπική αποθήκευση</div></section><section class="panel"><p class="eyebrow">ΔΟΜΗ ΣΧΟΛΕΙΟΥ</p><h2>Σχολικά έτη, τμήματα, μαθήματα</h2><p class="muted">Δημιούργησε ή άλλαξε το εκπαιδευτικό πλαίσιο εργασίας.</p><button id="addYear" class="secondary">＋ Σχολικό έτος</button><button id="addClass" class="secondary">＋ Τμήμα</button><button id="addSubject" class="secondary">＋ Μάθημα</button></section></div><div class="warning-note"><b>Σημαντικό για τα προσωπικά δεδομένα</b><p>Χρησιμοποίησε αρχικά μόνο εικονικά δεδομένα για τις δοκιμές. Τα δεδομένα αποθηκεύονται αποκλειστικά στο συγκεκριμένο πρόγραμμα περιήγησης και δεν συγχρονίζονται αυτόματα μεταξύ συσκευών. Πριν από χρήση πραγματικών στοιχείων μαθητών, απαιτείται έλεγχος από τον αρμόδιο φορέα και συμμόρφωση με τις πολιτικές προστασίας δεδομένων του σχολείου.</p></div></section>
+<section id="view-help" class="view"><div class="section-toolbar"><div><h2>Βοήθεια & οδηγίες</h2><p>Αναλυτικός οδηγός χρήσης, μεταφοράς δεδομένων και ενημερώσεων.</p></div></div>
+<div class="help-grid"><section class="panel"><p class="eyebrow">ΞΕΚΙΝΗΜΑ</p><h2>Πρώτη χρήση</h2><ol><li>Δημιούργησε προσωπικό PIN 6–32 ψηφίων. Δεν υπάρχει δυνατότητα ανάκτησης PIN.</li><li>Στην Επισκόπηση επίλεξε σχολικό έτος, τμήμα και μάθημα.</li><li>Άνοιξε τους Μαθητές και πρόσθεσε μαθητές μεμονωμένα ή εισήγαγε αρχείο Excel.</li><li>Στο Βαθμολόγιο δημιούργησε αξιολογήσεις και καταχώρισε βαθμούς από 0 έως 20.</li><li>Στο Ημερολόγιο πρόσθεσε μαθήματα, διαγωνίσματα, εργασίες και υπενθυμίσεις.</li></ol></section>
+<section class="panel"><p class="eyebrow">EXCEL</p><h2>Εισαγωγή και εξαγωγή</h2><p>Από «Αναφορές & δεδομένα» μπορείς να εξαγάγεις το ενεργό βαθμολόγιο σε αρχείο Excel (.xlsx). Για εισαγωγή, χρησιμοποίησε φύλλο με επικεφαλίδες «Επώνυμο» και «Όνομα». Προαιρετικά πρόσθεσε «Α/Α», «Α.Μ.» και στήλες με τίτλους αξιολογήσεων που υπάρχουν ήδη στο ενεργό μάθημα. Η εισαγωγή προσθέτει νέους μαθητές· δεν αντικαθιστά αυτόματα υπάρχουσες καρτέλες. Έλεγξε πρώτα το αρχείο και κράτησε backup.</p></section>
+<section class="panel"><p class="eyebrow">ΣΥΓΧΡΟΝΙΣΜΟΣ ΣΥΣΚΕΥΩΝ</p><h2>Μεταφορά μεταξύ κινητού και υπολογιστή</h2><ol><li>Στην πρώτη συσκευή, επίλεξε «Δημιουργία backup» και αποθήκευσε το αρχείο .sgb σε φάκελο cloud που χρησιμοποιείς (π.χ. Google Drive, OneDrive ή Dropbox).</li><li>Άνοιξε τον ίδιο φάκελο από τη δεύτερη συσκευή και κατέβασε το πιο πρόσφατο .sgb.</li><li>Στη δεύτερη συσκευή, επίλεξε «Επαναφορά backup» και πληκτρολόγησε το PIN που χρησιμοποιήθηκε για τη δημιουργία του.</li><li>Μετά από αλλαγές, δημιούργησε νέο backup και χρησιμοποίησε αυτό ως νεότερο αντίγραφο.</li></ol><p><b>Προσοχή:</b> Αυτός είναι χειροκίνητος συγχρονισμός μέσω κρυπτογραφημένου αρχείου, όχι ταυτόχρονη ζωντανή ενημέρωση. Επεξεργάσου τα δεδομένα σε μία συσκευή κάθε φορά. Η επαναφορά αντικαθιστά τα δεδομένα της συσκευής προορισμού. Μην κρατάς παράλληλες εκδόσεις με αλλαγές και στις δύο συσκευές.</p></section>
+<section class="panel"><p class="eyebrow">ΑΝΤΙΓΡΑΦΑ ΑΣΦΑΛΕΙΑΣ</p><h2>Προστασία των δεδομένων</h2><p>Το .sgb είναι κρυπτογραφημένο με το PIN σου. Φύλαξέ το σε ασφαλή θέση και δοκίμασε περιοδικά την επαναφορά του. Τα αρχεία Excel/CSV και τα PDF δεν είναι κρυπτογραφημένα και πρέπει να προστατεύονται ιδιαίτερα.</p></section>
+<section class="panel update-panel"><p class="eyebrow">ΕΚΔΟΣΗ ΕΦΑΡΜΟΓΗΣ</p><h2>Έλεγχος ενημερώσεων</h2><p id="updateStatus">Η εφαρμογή δεν εγκαθιστά ενημερώσεις χωρίς τη συγκατάθεσή σου.</p><div class="toolbar"><button id="checkUpdates" class="secondary">Έλεγχος νέας έκδοσης</button><button id="installUpdate" class="primary" hidden>Εγκατάσταση τώρα</button></div><p class="tiny muted">Αν βρεθεί νέα έκδοση, θα ενημερωθείς και θα επιλέξεις εσύ αν και πότε θα την εγκαταστήσεις. Μπορείς να συνεχίσεις να χρησιμοποιείς την τρέχουσα έκδοση μέχρι τότε.</p></section>
+<section class="panel"><p class="eyebrow">ΟΡΟΙ ΧΡΗΣΗΣ</p><h2>Δωρεάν διάθεση – χωρίς εγγύηση</h2><p>Η εφαρμογή προσφέρεται δωρεάν, για προσωπική/βοηθητική χρήση, «ως έχει» και χωρίς οποιαδήποτε ρητή ή σιωπηρή εγγύηση. Δεν παρέχεται εγγύηση αδιάλειπτης λειτουργίας, καταλληλότητας για συγκεκριμένο σκοπό ή ακεραιότητας/διαθεσιμότητας δεδομένων. Ο χρήστης είναι υπεύθυνος για τακτικά αντίγραφα ασφαλείας, την επαλήθευση των καταχωρίσεων και την τήρηση των εφαρμοστέων κανόνων προστασίας δεδομένων. Η διατύπωση αυτή δεν καταργεί δικαιώματα ή υποχρεώσεις που προβλέπονται αναγκαστικά από τον νόμο.</p></section></div></section>
+<footer>Σχολικό Βαθμολόγιο · Έκδοση 2.1.0 · Δωρεάν διάθεση, χωρίς εγγύηση · Τα δεδομένα αποθηκεύονται τοπικά.</footer></main></div></div>
+<dialog id="studentDialog"><form id="studentForm" class="dialog-form"><div class="dialog-head"><div><p class="eyebrow">ΜΗΤΡΩΟ</p><h2 id="studentDialogTitle">Νέος μαθητής</h2></div><button type="button" class="close-button" data-close="studentDialog">×</button></div><input type="hidden" id="studentId"><div class="form-grid"><div class="field"><label for="studentNumber">Αύξων αριθμός</label><input id="studentNumber" type="number" min="1"></div><div class="field"><label for="studentAm">Αριθμός μητρώου</label><input id="studentAm"></div><div class="field"><label for="studentSurname">Επώνυμο *</label><input id="studentSurname" required></div><div class="field"><label for="studentName">Όνομα *</label><input id="studentName" required></div><div class="field"><label for="studentFather">Όνομα πατέρα</label><input id="studentFather"></div><div class="field"><label for="studentMother">Όνομα μητέρας</label><input id="studentMother"></div></div><div class="field"><label for="studentNotes">Παιδαγωγικές παρατηρήσεις</label><textarea id="studentNotes" rows="3"></textarea></div><div class="field"><label for="studentOther">Λοιπές σημειώσεις</label><textarea id="studentOther" rows="2"></textarea></div><div class="dialog-actions"><button type="button" class="secondary" data-close="studentDialog">Ακύρωση</button><button class="primary">Αποθήκευση μαθητή</button></div></form></dialog>
+<dialog id="assessmentDialog"><form id="assessmentForm" class="dialog-form"><div class="dialog-head"><div><p class="eyebrow">ΒΑΘΜΟΛΟΓΙΟ</p><h2>Νέα αξιολόγηση</h2></div><button type="button" class="close-button" data-close="assessmentDialog">×</button></div><div class="field"><label for="assessmentName">Τίτλος αξιολόγησης *</label><input id="assessmentName" placeholder="π.χ. Διαγώνισμα 1ου κεφαλαίου" required></div><div class="form-grid"><div class="field"><label for="assessmentType">Είδος</label><select id="assessmentType"><option>Τεστ</option><option>Διαγώνισμα</option><option>Προφορική αξιολόγηση</option><option>Εργασία</option><option>Συμμετοχή</option><option>Άλλο</option></select></div><div class="field"><label for="assessmentDate">Ημερομηνία</label><input id="assessmentDate" type="date"></div></div><div class="field"><label for="assessmentWeight">Συντελεστής βαρύτητας</label><input id="assessmentWeight" type="number" min="0.1" max="10" step="0.1" value="1"></div><div class="dialog-actions"><button type="button" class="secondary" data-close="assessmentDialog">Ακύρωση</button><button class="primary">Δημιουργία</button></div></form></dialog>
+<dialog id="eventDialog"><form id="eventForm" class="dialog-form"><div class="dialog-head"><div><p class="eyebrow">ΗΜΕΡΟΛΟΓΙΟ ΚΑΘΗΓΗΤΗ</p><h2 id="eventDialogTitle">Νέα καταχώριση</h2></div><button type="button" class="close-button" data-close="eventDialog">×</button></div><input type="hidden" id="eventId"><div class="field"><label for="eventTitle">Τίτλος *</label><input id="eventTitle" required placeholder="π.χ. Διαγώνισμα Μαθηματικών"></div><div class="form-grid"><div class="field"><label for="eventDate">Ημερομηνία *</label><input id="eventDate" type="date" required></div><div class="field"><label for="eventTime">Ώρα</label><input id="eventTime" type="time"></div><div class="field"><label for="eventType">Κατηγορία</label><select id="eventType"><option value="lesson">Μάθημα</option><option value="exam">Διαγώνισμα</option><option value="task">Εργασία</option><option value="reminder">Υπενθύμιση</option><option value="other">Άλλο</option></select></div><div class="field"><label for="eventClass">Τμήμα / σημείωση</label><input id="eventClass" placeholder="προαιρετικό"></div></div><div class="field"><label for="eventNotes">Περιγραφή</label><textarea id="eventNotes" rows="3"></textarea></div><div class="dialog-actions"><button type="button" class="danger-button" id="deleteEvent" hidden>Διαγραφή</button><span class="spacer"></span><button type="button" class="secondary" data-close="eventDialog">Ακύρωση</button><button class="primary">Αποθήκευση</button></div></form></dialog>
+<dialog id="pinDialog"><form id="pinForm" class="dialog-form"><div class="dialog-head"><div><p class="eyebrow">ΑΣΦΑΛΕΙΑ</p><h2>Αλλαγή PIN</h2></div><button type="button" class="close-button" data-close="pinDialog">×</button></div><div class="field"><label for="oldPin">Τρέχον PIN</label><input id="oldPin" type="password" inputmode="numeric" required></div><div class="field"><label for="newPin">Νέο PIN (6–32 ψηφία)</label><input id="newPin" type="password" inputmode="numeric" minlength="6" maxlength="32" required></div><div class="field"><label for="newPinConfirm">Επιβεβαίωση νέου PIN</label><input id="newPinConfirm" type="password" inputmode="numeric" minlength="6" maxlength="32" required></div><p id="pinError" class="error"></p><div class="dialog-actions"><button type="button" class="secondary" data-close="pinDialog">Ακύρωση</button><button class="primary">Αλλαγή PIN</button></div></form></dialog><div id="toast" class="toast" role="status"></div><script src="app.js"></script></body></html>
