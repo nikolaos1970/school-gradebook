@@ -52,7 +52,8 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await expect(page.locator('#subjectSelect option')).toHaveCount(2);
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#deleteSubjectButton').click();
-  await expect(page.locator('#subjectSelect option')).toHaveText('Νεοελληνική Γλώσσα');
+  await expect(page.locator('#subjectSelect option')).toHaveCount(1);
+  await expect(page.locator('#subjectSelect option').first()).toHaveText('Νεοελληνική Γλώσσα');
 
   await page.locator('#mainNav [data-view="dashboard"]').click();
   await page.locator('#renameClassButton').click();
