@@ -8,17 +8,16 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#lockSubmit').click();
   await expect(page.locator('#app')).toBeVisible();
 
-  await page.locator('#mainNav [data-view="reports"]').click();
   page.once('dialog', dialog => dialog.accept('2026-2027'));
-  await page.locator('#addYear').click();
+  await page.locator('#addYearQuick').click();
   await expect(page.locator('#yearSelect option')).toHaveText('2026-2027');
 
   page.once('dialog', dialog => dialog.accept('Β΄ Γυμνασίου - Β1'));
-  await page.locator('#addClass').click();
+  await page.locator('#addClassQuick').click();
   await expect(page.locator('#classSelect option')).toHaveText('Β΄ Γυμνασίου - Β1');
 
   page.once('dialog', dialog => dialog.accept('Νεοελληνική Γλώσσα'));
-  await page.locator('#addSubject').click();
+  await page.locator('#addSubjectQuick').click();
   await expect(page.locator('#subjectSelect option')).toHaveText('Νεοελληνική Γλώσσα');
 
   await page.locator('#mainNav [data-view="dashboard"]').click();
