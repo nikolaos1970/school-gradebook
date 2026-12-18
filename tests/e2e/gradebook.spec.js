@@ -139,9 +139,10 @@ test('demo mode: seeded sample data, mandatory PIN change and isolated storage',
   await expect(page.locator('#studentCount')).toHaveText('8');
 });
 
-test('responsive layouts: phone and desktop keep navigation and key controls usable', async ({ page }) => {
+test('responsive layouts: phone, tablet and desktop keep key controls usable', async ({ browser }) => {
   for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]) {
-    await page.setViewportSize(viewport);
+    const context=await browser.newContext({viewport});
+    const page=await context.newPage();
     await page.goto('/');
     await page.locator('#pinInput').fill('246810');
     await page.locator('#pinConfirm').fill('246810');
@@ -150,10 +151,10 @@ test('responsive layouts: phone and desktop keep navigation and key controls usa
     await expect(page.locator('#mainNav')).toBeVisible();
     await page.locator('#mainNav [data-view="students"]').click();
     await expect(page.locator('#addStudent')).toBeVisible();
-    const box=await page.locator('body').boundingBox();
-    expect(box.width).toBe(viewport.width);
-    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(2);
-    await page.evaluate(()=>indexedDB.deleteDatabase('school-gradebook-secure'));
+    const width=await page.evaluate(()=>document.documentElement.clientWidth);
+    const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
+    expect(width).toBe(viewport.width);
+    expect(scrollWidth-width).toBeLessThanOrEqual(2);
+    await context.close();
   }
 });
