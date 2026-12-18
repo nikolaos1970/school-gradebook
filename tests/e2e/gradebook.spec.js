@@ -66,4 +66,6 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#exportBackup').click();
   const backup = await downloadPromise;
   expect(backup.suggestedFilename()).toMatch(/school-gradebook-.*\.sgb/);
+  await page.locator('#mainNav [data-view="dashboard"]').click();
+  await page.screenshot({ path: 'test-results/demo-dashboard.png', fullPage: true });
 });
