@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('demo: setup, add school year, class, subject and rename class', async ({ page }) => {
+  page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
   await page.goto('/');
   await expect(page.locator('#lockScreen')).toBeVisible();
   await page.locator('#pinInput').fill('246810');
@@ -58,6 +59,10 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await expect(page.locator('#lockScreen')).toBeVisible();
   await page.locator('#pinInput').fill('246810');
   await page.locator('#lockSubmit').click();
+  await page.waitForTimeout(500);
+  if (await page.locator('#app').isHidden()) {
+    throw new Error('Re-unlock failed: ' + await page.locator('#lockError').textContent());
+  }
   await expect(page.locator('#app')).toBeVisible();
   await page.locator('#mainNav [data-view="students"]').click();
   await expect(page.locator('#studentTable')).toContainText('Δοκιμαστικός Μαθητής');
