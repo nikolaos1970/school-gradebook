@@ -6,3 +6,22 @@
 @media(max-width:760px){.help-grid{grid-template-columns:1fr}}
 .report-detail-panel{grid-column:1/-1}.report-metrics,.profile-averages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.report-metric,.profile-stat{background:#f4f7fb;border:1px solid #e4eaf2;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}.report-metric span,.profile-stat span{font-size:.78rem;color:#64748b}.report-metric strong,.profile-stat strong{font-size:1.45rem;color:#102b46}.report-detail-panel h3,.profile-dialog h3{margin:18px 0 10px;font-size:1rem}.profile-dialog{width:min(900px,calc(100% - 24px));max-width:900px;max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:0;box-shadow:0 24px 80px #102b4630}.profile-dialog::backdrop{background:#0b1c2dcc}.profile-dialog .dialog-form{padding:24px}@media print{body:has(.profile-dialog[open]) *{visibility:hidden!important}.profile-dialog[open],.profile-dialog[open] *{visibility:visible!important}.profile-dialog[open]{position:absolute;inset:0;width:100%;max-width:none;max-height:none;box-shadow:none}.profile-dialog .dialog-actions{display:none!important}}@media(max-width:700px){.report-detail-panel{grid-column:auto}.profile-dialog .dialog-form{padding:16px}}
 .demo-entry{display:block;text-align:center;margin-top:18px;padding:13px;border:1px solid #b9d1e8;border-radius:10px;color:#14527f;background:#f0f7ff;text-decoration:none;font-weight:700;font-size:13px}.demo-entry:hover{background:#e3f0ff}.demo-notice{margin:12px 0 0;padding:10px;border-radius:9px;background:#fff7df;color:#76551a;font-size:12px;line-height:1.5}.demo-banner{position:sticky;top:0;z-index:15;background:#fff2cf;color:#694b12;border-bottom:1px solid #f0d58b;padding:9px 16px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.04em}.lock-card{width:min(440px,calc(100vw - 28px))}.lock-card input{width:100%;min-width:0}.lock-card .demo-entry{min-height:44px;display:flex;align-items:center;justify-content:center}
+
+/* Visual identity refresh — 2.5.1 */
+:root{--navy:#132f4b;--navy2:#1d4668;--blue:#3478c8;--blue-soft:#edf4fc;--ink:#203247;--muted:#718196;--line:#e6edf4;--bg:#f5f8fc;--shadow:0 14px 36px rgba(19,47,75,.08)}
+body{font-family:Inter,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+.brand-mark{display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#4d91d4,#2868a8);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 20px rgba(10,28,45,.22)}
+.brand-mark img{display:block;width:34px;height:34px;object-fit:contain}
+.lock-card>.brand-mark{width:54px;height:54px;border-radius:17px;margin:0 auto 18px}
+.lock-card>.brand-mark img{width:42px;height:42px}
+.mobile-brand img{display:block;flex:0 0 auto;object-fit:contain;border-radius:7px;background:#173b5b;padding:3px}
+.mobile-brand b{font-size:11px;letter-spacing:.01em;color:#29445f}
+.welcome-banner{background:radial-gradient(circle at 88% 18%,rgba(142,190,232,.2),transparent 30%),linear-gradient(112deg,#163754 0%,#245779 68%,#326f91 100%)}
+.panel,.stat-card{box-shadow:0 5px 18px rgba(27,55,83,.045)}
+.panel{border-radius:16px}
+.stat-card{border-radius:15px;transition:transform .18s ease,box-shadow .18s ease}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(27,55,83,.08)}
+.primary,.secondary,.danger-button,.nav-item{transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bb9e8;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
