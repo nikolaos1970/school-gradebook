@@ -23,7 +23,7 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#mainNav [data-view="dashboard"]').click();
   await page.locator('#renameClassButton').click();
   await page.locator('#renameClassInput').fill('Β΄ Γυμνασίου - Β2');
-  await page.locator('#renameClassForm button[type="submit"]').click();
+  await page.locator('#renameClassForm .dialog-actions button.primary').click();
   await expect(page.locator('#classSelect option')).toHaveText('Β΄ Γυμνασίου - Β2');
   await expect(page.locator('#activeContext')).toContainText('Β΄ Γυμνασίου - Β2');
 
