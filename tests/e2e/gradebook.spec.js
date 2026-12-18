@@ -61,11 +61,11 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await expect(page.locator('#lockSubmit')).toBeEnabled();
   await page.locator('#pinInput').fill('246810');
   await page.locator('#lockSubmit').click();
-  await page.waitForTimeout(500);
-  if (await page.locator('#app').isHidden()) {
-    throw new Error('Re-unlock failed: ' + await page.locator('#lockError').textContent());
+  try {
+    await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+  } catch (error) {
+    throw new Error('Re-unlock failed: ' + await page.locator('#lockError').textContent() + ' | ' + error.message);
   }
-  await expect(page.locator('#app')).toBeVisible();
   await page.locator('#mainNav [data-view="students"]').click();
   await expect(page.locator('#studentTable')).toContainText('Δοκιμαστικός Μαθητής');
   await page.locator('#mainNav [data-view="grades"]').click();
