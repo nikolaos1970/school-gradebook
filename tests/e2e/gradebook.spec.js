@@ -31,9 +31,17 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#addClassQuick').click();
   await expect(page.locator('#classSelect option')).toHaveCount(2);
   await page.locator('#classSelect').selectOption({ label: 'Β΄ Γυμνασίου - Β3' });
+  await page.locator('#mainNav [data-view="students"]').click();
+  await page.locator('#addStudent').click();
+  await page.locator('#studentSurname').fill('Μαθητής Τμήματος');
+  await page.locator('#studentName').fill('Demo');
+  await page.locator('#studentForm .dialog-actions button.primary').click();
+  await expect(page.locator('#studentTable')).toContainText('Μαθητής Τμήματος Demo');
+  await page.locator('#mainNav [data-view="dashboard"]').click();
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#deleteClassButton').click();
   await expect(page.locator('#classSelect option')).toHaveCount(1);
+  await expect(page.locator('#studentCount')).toHaveText('0');
   await page.locator('#classSelect').selectOption({ label: 'Β΄ Γυμνασίου - Β1' });
 
   page.once('dialog', dialog => dialog.accept('Νεοελληνική Γλώσσα'));
