@@ -1,6 +1,36 @@
-const CACHE='school-gradebook-v2.3.0';
-const ASSETS=['./','./index.html','./styles.css','./gradebook-core.js','./app.js','./manifest.webmanifest','./favicon.svg','./icon-192.png','./icon-512.png','./version.json'];
-self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const asset of ASSETS){const response=await fetch(asset,{cache:'reload'});if(!response.ok)throw new Error('Failed to cache '+asset);await cache.put(asset,response)}if(!self.registration.active)await self.skipWaiting()})()));
-self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('school-gradebook-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;const url=new URL(event.request.url);if(url.pathname.endsWith('/version.json')){event.respondWith(fetch(event.request,{cache:'no-store'}));return}event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return response}).catch(()=>caches.match('./index.html'))))});
+'use strict';
+const CACHE='school-gradebook-v2.3.1';
+const CORE_ASSETS=[
+  './','./index.html','./styles.css?v=2.3.1',
+  './gradebook-core.js?v=2.3.1','./app.js?v=2.3.1',
+  './manifest.webmanifest','./favicon.svg','./version.json'
+];
+const OPTIONAL_ASSETS=['./icon-192.png','./icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(CORE_ASSETS);
+  for(const asset of OPTIONAL_ASSETS){try{const response=await fetch(asset,{cache:'reload'});if(response.ok)await cache.put(asset,response)}catch(_){}}
+  await self.skipWaiting();
+})()));
+self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key.startsWith('school-gradebook-')&&key!==CACHE).map(key=>caches.delete(key)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
+  const url=new URL(request.url);
+  if(url.pathname.endsWith('/version.json')){event.respondWith(fetch(request,{cache:'no-store'}));return}
+  if(request.mode==='navigate'){
+    event.respondWith((async()=>{try{const response=await fetch(request,{cache:'no-store'});if(response.ok){const cache=await caches.open(CACHE);await cache.put('./index.html',response.clone())}return response}catch(_){return (await caches.match('./index.html'))||Response.error()}})());
+    return;
+  }
+  event.respondWith((async()=>{
+    const cached=await caches.match(request);
+    if(cached)return cached;
+    try{const response=await fetch(request);if(response.ok){const cache=await caches.open(CACHE);cache.put(request,response.clone())}return response}
+    catch(_){return Response.error()}
+  })());
+});
