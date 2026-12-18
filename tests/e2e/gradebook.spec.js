@@ -10,7 +10,7 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
 
   page.once('dialog', dialog => dialog.accept('2026-2027'));
   await page.locator('#addYearQuick').click();
-  await expect(page.locator('#yearSelect option')).toHaveText('2026-2027');
+  await expect(page.locator('#yearSelect option:checked')).toHaveText('2026-2027');
 
   page.once('dialog', dialog => dialog.accept('Β΄ Γυμνασίου - Β1'));
   await page.locator('#addClassQuick').click();
