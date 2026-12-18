@@ -10,9 +10,18 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#lockSubmit').click();
   await expect(page.locator('#app')).toBeVisible();
 
-  page.once('dialog', dialog => dialog.accept('2026-2027'));
+  page.once('dialog', dialog => dialog.accept('2027-2028'));
   await page.locator('#addYearQuick').click();
-  await expect(page.locator('#yearSelect option:checked')).toHaveText('2026-2027');
+  await expect(page.locator('#yearSelect option:checked')).toHaveText('2027-2028');
+  page.once('dialog', dialog => dialog.accept('2027-2028 Demo'));
+  await page.locator('#renameYearButton').click();
+  await expect(page.locator('#yearSelect option:checked')).toHaveText('2027-2028 Demo');
+  page.once('dialog', dialog => dialog.accept('2028-2029'));
+  await page.locator('#addYearQuick').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteYearButton').click();
+  await expect(page.locator('#yearSelect option')).toHaveCount(2);
+  await page.locator('#yearSelect').selectOption({ label: '2027-2028 Demo' });
 
   page.once('dialog', dialog => dialog.accept('Β΄ Γυμνασίου - Β1'));
   await page.locator('#addClassQuick').click();
