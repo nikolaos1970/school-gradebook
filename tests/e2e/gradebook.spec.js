@@ -16,6 +16,11 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#addClassQuick').click();
   await expect(page.locator('#classSelect option')).toHaveText('Β΄ Γυμνασίου - Β1');
 
+  page.once('dialog', dialog => dialog.accept('Β΄ Γυμνασίου - Β3'));
+  await page.locator('#addClassQuick').click();
+  await expect(page.locator('#classSelect option')).toHaveCount(2);
+  await page.locator('#classSelect').selectOption({ label: 'Β΄ Γυμνασίου - Β1' });
+
   page.once('dialog', dialog => dialog.accept('Νεοελληνική Γλώσσα'));
   await page.locator('#addSubjectQuick').click();
   await expect(page.locator('#subjectSelect option')).toHaveText('Νεοελληνική Γλώσσα');
