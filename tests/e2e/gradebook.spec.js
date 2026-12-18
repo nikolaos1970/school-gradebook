@@ -21,10 +21,20 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   page.once('dialog', dialog => dialog.accept('Β΄ Γυμνασίου - Β3'));
   await page.locator('#addClassQuick').click();
   await expect(page.locator('#classSelect option')).toHaveCount(2);
+  await page.locator('#classSelect').selectOption({ label: 'Β΄ Γυμνασίου - Β3' });
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteClassButton').click();
+  await expect(page.locator('#classSelect option')).toHaveCount(1);
   await page.locator('#classSelect').selectOption({ label: 'Β΄ Γυμνασίου - Β1' });
 
   page.once('dialog', dialog => dialog.accept('Νεοελληνική Γλώσσα'));
   await page.locator('#addSubjectQuick').click();
+  await expect(page.locator('#subjectSelect option')).toHaveText('Νεοελληνική Γλώσσα');
+  page.once('dialog', dialog => dialog.accept('Μαθηματικά Demo'));
+  await page.locator('#addSubjectQuick').click();
+  await expect(page.locator('#subjectSelect option')).toHaveCount(2);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteSubjectButton').click();
   await expect(page.locator('#subjectSelect option')).toHaveText('Νεοελληνική Γλώσσα');
 
   await page.locator('#mainNav [data-view="dashboard"]').click();
@@ -40,6 +50,15 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#studentName').fill('Μαθητής');
   await page.locator('#studentForm .dialog-actions button.primary').click();
   await expect(page.locator('#studentTable')).toContainText('Δοκιμαστικός Μαθητής');
+  await page.locator('#addStudent').click();
+  await page.locator('#studentSurname').fill('Προς Διαγραφή');
+  await page.locator('#studentName').fill('Δοκιμή');
+  await page.locator('#studentForm .dialog-actions button.primary').click();
+  await page.locator('#studentTable button[data-edit-student]').last().click();
+  await expect(page.locator('#deleteStudent')).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#deleteStudent').click();
+  await expect(page.locator('#studentTable')).not.toContainText('Προς Διαγραφή');
 
   await page.locator('#mainNav [data-view="grades"]').click();
   await page.locator('#addAssessment').click();
