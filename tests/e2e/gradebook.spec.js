@@ -48,4 +48,22 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#eventTitle').fill('Δοκιμαστική υπενθύμιση');
   await page.locator('#eventForm .dialog-actions button.primary').click();
   await expect(page.locator('#dayEvents')).toContainText('Δοκιμαστική υπενθύμιση');
+
+  await page.reload();
+  await expect(page.locator('#lockScreen')).toBeVisible();
+  await page.locator('#pinInput').fill('246810');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#mainNav [data-view="students"]').click();
+  await expect(page.locator('#studentTable')).toContainText('Δοκιμαστικός Μαθητής');
+  await page.locator('#mainNav [data-view="grades"]').click();
+  await expect(page.locator('.grade-cell').first()).toHaveValue('18');
+  await page.locator('#mainNav [data-view="calendar"]').click();
+  await expect(page.locator('#dayEvents')).toContainText('Δοκιμαστική υπενθύμιση');
+
+  await page.locator('#mainNav [data-view="reports"]').click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportBackup').click();
+  const backup = await downloadPromise;
+  expect(backup.suggestedFilename()).toMatch(/school-gradebook-.*\\.sgb/);
 });
