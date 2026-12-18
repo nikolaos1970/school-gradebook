@@ -31,13 +31,13 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#addStudent').click();
   await page.locator('#studentSurname').fill('Δοκιμαστικός');
   await page.locator('#studentName').fill('Μαθητής');
-  await page.locator('#studentForm button[type="submit"]').click();
+  await page.locator('#studentForm .dialog-actions button.primary').click();
   await expect(page.locator('#studentTable')).toContainText('Δοκιμαστικός Μαθητής');
 
   await page.locator('#mainNav [data-view="grades"]').click();
   await page.locator('#addAssessment').click();
   await page.locator('#assessmentName').fill('Διαγώνισμα Demo');
-  await page.locator('#assessmentForm button[type="submit"]').click();
+  await page.locator('#assessmentForm .dialog-actions button.primary').click();
   const grade = page.locator('.grade-cell').first();
   await grade.fill('18');
   await grade.press('Tab');
@@ -46,6 +46,6 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.locator('#mainNav [data-view="calendar"]').click();
   await page.locator('#addCalendarEvent').click();
   await page.locator('#eventTitle').fill('Δοκιμαστική υπενθύμιση');
-  await page.locator('#eventForm button[type="submit"]').click();
+  await page.locator('#eventForm .dialog-actions button.primary').click();
   await expect(page.locator('#dayEvents')).toContainText('Δοκιμαστική υπενθύμιση');
 });
