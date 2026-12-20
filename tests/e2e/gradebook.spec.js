@@ -119,21 +119,25 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
   await page.screenshot({ path: 'test-results/demo-dashboard.png', fullPage: true });
 });
 
-test('demo mode: seeded sample data, mandatory PIN change and isolated storage', async ({ page }) => {
+test('demo mode: fixed PIN, seeded sample data and isolated storage', async ({ page }) => {
   await page.goto('/?demo=1');
-  await expect(page.locator('#app')).toBeVisible({timeout:20000});
+  await expect(page.locator('#lockScreen')).toBeVisible();
   await expect(page.locator('#demoBanner')).toBeVisible();
-  await expect(page.locator('#pinDialog')).toBeVisible();
-  await expect(page.locator('#pinDialogTitle')).toContainText('Άλλαξε');
+  await expect(page.locator('#pinInput')).toHaveValue('123456');
+  await expect(page.locator('#pinConfirm')).toBeHidden();
+  await expect(page.locator('#lockSubmit')).toHaveText('Είσοδος στο demo');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible({timeout:20000});
+  await expect(page.locator('#pinDialog')).toBeHidden();
   await expect(page.locator('#studentCount')).toHaveText('8');
-  await page.locator('#newPin').fill('135790');
-  await page.locator('#newPinConfirm').fill('135790');
-  await page.locator('#pinForm button.primary').click();
-  await expect(page.locator('#pinDialog')).not.toBeVisible();
+
+  const databaseNames = await page.evaluate(async () => (await indexedDB.databases()).map(db => db.name));
+  expect(databaseNames).toContain('school-gradebook-demo-v2');
+  expect(databaseNames).not.toContain('school-gradebook-secure');
+
   await page.reload();
   await expect(page.locator('#lockScreen')).toBeVisible();
-  await expect(page.locator('#pinInput')).toBeVisible();
-  await page.locator('#pinInput').fill('135790');
+  await expect(page.locator('#pinInput')).toHaveValue('123456');
   await page.locator('#lockSubmit').click();
   await expect(page.locator('#app')).toBeVisible();
   await expect(page.locator('#studentCount')).toHaveText('8');
