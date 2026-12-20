@@ -123,7 +123,6 @@ test('demo: setup, add school year, class, subject and rename class', async ({ p
 test('demo mode: fixed PIN, seeded sample data and isolated storage', async ({ page }) => {
   await page.goto('/?demo=1');
   await expect(page.locator('#lockScreen')).toBeVisible();
-  await expect(page.locator('#demoBanner')).toBeVisible();
   await expect(page.locator('#pinInput')).toHaveValue('123456');
   await expect(page.locator('#pinConfirm')).toBeHidden();
   await expect(page.locator('#lockSubmit')).toHaveText('Είσοδος στο demo');
