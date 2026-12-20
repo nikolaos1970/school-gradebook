@@ -12,8 +12,8 @@
   "scripts": {
     "test": "node --test",
     "build:web": "node scripts/prepare-dist.mjs",
-    "dist:win": "npm run build:web && electron-builder --win nsis portable --x64",
-    "dist:linux": "npm run build:web && electron-builder --linux AppImage deb --x64"
+    "dist:win": "npm run build:web && electron-builder --win nsis portable --x64 --publish never",
+    "dist:linux": "npm run build:web && electron-builder --linux AppImage deb --x64 --publish never"
   },
   "dependencies": {
     "@capacitor/core": "7.4.3"
