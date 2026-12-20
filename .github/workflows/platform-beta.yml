@@ -30,8 +30,8 @@ jobs:
         run: npx cap add android
       - name: Sync application
         run: npx cap sync android
-      - name: Set Android version
-        run: node scripts/set-android-version.mjs
+      - name: Set Android version and privacy defaults
+        run: node scripts/set-android-version.mjs && node scripts/harden-android-manifest.mjs
       - name: Build installable debug APK
         working-directory: android
         run: ./gradlew assembleDebug
