@@ -148,8 +148,16 @@ test('responsive layouts: phone, tablet and desktop keep key controls usable', a
     await page.locator('#pinConfirm').fill('246810');
     await page.locator('#lockSubmit').click();
     await expect(page.locator('#app')).toBeVisible();
-    await expect(page.locator('#mainNav')).toBeVisible();
-    await page.locator('#mainNav [data-view="students"]').click();
+    if (viewport.width <= 760) {
+      await expect(page.locator('#mobileMenuButton')).toBeVisible();
+      await page.locator('#mobileMenuButton').click();
+      await expect(page.locator('#mobileMenuOverlay')).toBeVisible();
+      await page.locator('.mobile-menu-tile[data-mobile-view="students"]').click();
+      await expect(page.locator('#mobileMenuOverlay')).toBeHidden();
+    } else {
+      await expect(page.locator('#mainNav')).toBeVisible();
+      await page.locator('#mainNav [data-view="students"]').click();
+    }
     await expect(page.locator('#addStudent')).toBeVisible();
     const width=await page.evaluate(()=>document.documentElement.clientWidth);
     const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
