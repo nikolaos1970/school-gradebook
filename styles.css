@@ -195,3 +195,16 @@ body.mobile-menu-open{overflow:hidden}
   .mobile-menu-lock,
   .mobile-menu-button { transition: none !important; }
 }
+
+/* 2.7.8 — stable Greek glyph rendering in Chromium.
+   Prefer Windows' native Segoe UI/Arial fonts over optional third-party fonts.
+   This changes glyph rendering only; all Greek text and casing remain untouched. */
+body {
+  font-family: "Segoe UI", Arial, sans-serif !important;
+  font-kerning: normal;
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
+}
+button, input, select, textarea {
+  font-family: "Segoe UI", Arial, sans-serif !important;
+}
