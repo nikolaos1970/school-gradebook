@@ -41,7 +41,7 @@ function resolveAsset(requestUrl) {
   return file;
 }
 
-async function createWindow() {
+function registerAppProtocol() {
   protocol.handle(APP_SCHEME, async request => {
     const file = resolveAsset(request.url);
     if (!file) return new Response('Not found', { status: 404 });
@@ -57,7 +57,9 @@ async function createWindow() {
       return new Response('Not found', { status: 404 });
     }
   });
+}
 
+async function createWindow() {
   const win = new BrowserWindow({
     width: 1440,
     height: 940,
@@ -84,6 +86,7 @@ async function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  registerAppProtocol();
   await createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
