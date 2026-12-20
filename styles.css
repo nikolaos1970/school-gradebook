@@ -156,40 +156,42 @@ body.mobile-menu-open{overflow:hidden}
 .backup-reminder-actions .text-button{min-height:40px;color:#725b2d}
 @media(max-width:760px){.backup-reminder{margin:12px 12px 0;padding:14px;align-items:flex-start;flex-direction:column;gap:10px}.backup-reminder-actions{width:100%}.backup-reminder-actions .primary{flex:1}}
 
-/* Turquoise hover treatment for the main navigation */
-.nav-item{
-  transition:background-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease;
-}
-.nav-item:hover{
-  background:#25b7ad;
-  color:#fff;
-  box-shadow:0 5px 14px rgba(37,183,173,.22);
-  transform:translateX(2px);
-}
-.nav-item.active{
-  background:rgba(37,183,173,.17);
-  color:#fff;
-  box-shadow:inset 3px 0 #49d4c8;
-}
-.nav-item.active:hover{
-  background:#218f89;
-  color:#fff;
-  box-shadow:inset 3px 0 #8ce8df,0 5px 14px rgba(37,183,173,.2);
-}
-@media(hover:none){
-  .nav-item:hover{
-    background:transparent;
-    color:#b8c8d8;
-    box-shadow:none;
-    transform:none;
+/* 2.7.7 — reliable turquoise hover on pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .sidebar nav .nav-item:hover,
+  .sidebar-bottom .nav-item:hover,
+  .mobile-menu-tile:hover,
+  .mobile-menu-lock:hover,
+  .mobile-menu-button:hover {
+    background-color: #25b7ad !important;
+    color: #ffffff !important;
+    border-color: #25b7ad !important;
+    box-shadow: 0 5px 16px rgba(37,183,173,.28) !important;
+    transform: translateY(-2px);
   }
-  .nav-item.active:hover{
-    background:rgba(37,183,173,.17);
-    color:#fff;
-    box-shadow:inset 3px 0 #49d4c8;
+  .sidebar nav .nav-item.active:hover {
+    background-color: #218f89 !important;
+    color: #ffffff !important;
+    box-shadow: inset 3px 0 #a6f1e9, 0 5px 16px rgba(37,183,173,.28) !important;
+  }
+  .mobile-menu-tile:hover > span {
+    background-color: rgba(255,255,255,.2);
+    color: #ffffff;
   }
 }
-@media(prefers-reduced-motion:reduce){
-  .nav-item{transition:none}
-  .nav-item:hover{transform:none}
+@media (hover: none), (pointer: coarse) {
+  .sidebar nav .nav-item:hover,
+  .sidebar-bottom .nav-item:hover,
+  .mobile-menu-tile:hover,
+  .mobile-menu-lock:hover,
+  .mobile-menu-button:hover {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar nav .nav-item,
+  .sidebar-bottom .nav-item,
+  .mobile-menu-tile,
+  .mobile-menu-lock,
+  .mobile-menu-button { transition: none !important; }
 }
