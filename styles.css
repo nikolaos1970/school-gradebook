@@ -39,3 +39,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .comparison-stat{background:#fff8ee;border-color:#f0dfc7}.comparison-stat small{font-size:11px;color:#956021}
 .overview-grade-table{min-width:600px}
 @media(max-width:700px){.overview-controls{align-items:flex-start;flex-direction:column}.overview-comparison{align-items:flex-start;flex-direction:column}.overview-grade-table{min-width:620px}}
+
+/* Mobile-first accessibility and simplified navigation — 2.6.0 */
+@media(max-width:760px){
+body{font-size:17px;padding-bottom:78px}
+.sidebar{position:fixed;inset:auto 0 0;width:100%;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dfe7ef;box-shadow:0 -8px 26px rgba(19,47,75,.12);z-index:30}
+.sidebar nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible}
+.sidebar nav>.nav-item[data-view="calendar"],.sidebar nav>.nav-item[data-view="reports"],.sidebar nav>.nav-item[data-view="help"]{display:none}
+.nav-item{min-width:0;min-height:56px;justify-content:center;flex-direction:column;gap:3px;padding:5px 3px;border-radius:10px;color:#52677d;font-size:12px;line-height:1.15;text-align:center;white-space:normal}
+.nav-item span{width:auto;font-size:20px;line-height:1}
+.nav-item.active{background:#eaf2fc;color:#174e7e;box-shadow:inset 0 3px #3478c8}
+.nav-more{position:relative;display:block;min-width:0}.nav-more>summary{list-style:none}.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more[open]>summary{background:#eaf2fc;color:#174e7e}
+.nav-more-menu{position:absolute;right:0;bottom:calc(100% + 10px);width:min(270px,calc(100vw - 24px));padding:8px;background:#fff;border:1px solid #dce5ee;border-radius:14px;box-shadow:0 12px 35px rgba(16,43,70,.2);display:grid;gap:4px}
+.nav-more-menu .nav-item{flex-direction:row;justify-content:flex-start;min-height:48px;padding:10px 12px;font-size:15px;text-align:left}
+.nav-more-menu .nav-item span{width:24px;font-size:18px}
+.main-area{margin:0}.topbar{position:relative;padding:14px 16px;min-height:78px;gap:8px}.topbar h1{font-size:21px}.mobile-brand b{font-size:13px}
+.top-actions .primary{min-height:46px;font-size:13px;padding:10px 12px;max-width:none}
+main{padding:14px 12px 24px}.welcome-banner{min-height:120px;padding:19px;border-radius:14px}.welcome-banner h2{font-size:23px}.welcome-banner p:not(.eyebrow){font-size:15px;line-height:1.45}
+.panel{padding:17px;border-radius:14px}.panel-title h2,.panel h2{font-size:19px}.section-toolbar h2{font-size:21px}
+.section-toolbar p,.muted,.help-grid p,.help-grid li{font-size:15px;line-height:1.6}.eyebrow,.side-label{font-size:11px;letter-spacing:1px}.field label{font-size:15px}
+.field input,.field select,.field textarea,.search-input,.compact-field select{min-height:50px;padding:12px 13px;font-size:16px;border-radius:10px}
+.primary,.secondary,.danger-button,.ghost,.text-button{font-size:15px;min-height:46px;padding:11px 14px}.icon-button{width:46px;height:46px}
+.selector-grid{grid-template-columns:1fr;gap:14px}.selector-grid .field{grid-template-columns:1fr 1fr;gap:8px}.selector-grid .field>label,.selector-grid .field>select{grid-column:1/-1}
+.selector-grid .field>button{width:100%;min-height:46px;margin-top:0!important;font-size:13px;padding:9px 7px}
+.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:13px;min-height:92px}.stat-card span{font-size:10px}.stat-card strong{font-size:23px}.stat-card small{font-size:12px;line-height:1.3}
+.quick-actions b{font-size:15px}.quick-actions small{font-size:13px}.event-info b{font-size:14px}.event-info small{font-size:12px}
+.section-toolbar .toolbar{gap:8px}.section-toolbar .toolbar button{min-height:48px;font-size:14px}.table-toolbar{gap:10px}.table-wrap{border-radius:8px}.table-hint{font-size:13px;line-height:1.5}
+.calendar-day{min-height:58px}.calendar-day .day-num{font-size:14px}.calendar-day .day-count{font-size:11px}.calendar-weekday{font-size:11px}
+.report-grid .panel .muted{font-size:14px;min-height:0}.help-grid h2{font-size:19px}.help-grid li{padding:5px 0}
+.demo-banner{font-size:12px;line-height:1.4}.dialog-form{padding:18px;min-width:calc(100vw - 24px)}.dialog-form h2{font-size:21px}.dialog-form label{font-size:15px}
+.dialog-form input,.dialog-form select,.dialog-form textarea{min-height:48px;font-size:16px}.dialog-actions{flex-wrap:wrap}.dialog-actions button{min-height:46px}
+.overview-choice,.overview-compare-toggle{font-size:14px;min-height:44px}.profile-dialog .dialog-form{padding:17px}
+}
+.nav-more{display:none}@media(max-width:760px){.nav-more{display:block}}
+html[data-font-scale="large"] body{font-size:18px}
+html[data-font-scale="large"] .view p,html[data-font-scale="large"] .view label,html[data-font-scale="large"] .view td,html[data-font-scale="large"] .view th,html[data-font-scale="large"] .view button,html[data-font-scale="large"] .view input,html[data-font-scale="large"] .view select,html[data-font-scale="large"] .view textarea{font-size:1.08em}
+html[data-font-scale="large"] .view .panel h2,html[data-font-scale="large"] .view .section-toolbar h2{font-size:1.18em}
+html[data-font-scale="xlarge"] body{font-size:20px}
+html[data-font-scale="xlarge"] .view p,html[data-font-scale="xlarge"] .view label,html[data-font-scale="xlarge"] .view td,html[data-font-scale="xlarge"] .view th,html[data-font-scale="xlarge"] .view button,html[data-font-scale="xlarge"] .view input,html[data-font-scale="xlarge"] .view select,html[data-font-scale="xlarge"] .view textarea{font-size:1.16em}
+html[data-font-scale="xlarge"] .view .panel h2,html[data-font-scale="xlarge"] .view .section-toolbar h2{font-size:1.25em}
+@media(max-width:760px){html[data-font-scale="large"] .nav-item,html[data-font-scale="xlarge"] .nav-item{font-size:12px}html[data-font-scale="large"] .nav-more-menu .nav-item,html[data-font-scale="xlarge"] .nav-more-menu .nav-item{font-size:16px}}

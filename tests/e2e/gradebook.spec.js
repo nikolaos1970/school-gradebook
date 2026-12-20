@@ -158,3 +158,13 @@ test('responsive layouts: phone, tablet and desktop keep key controls usable', a
     await context.close();
   }
 });
+
+test('mobile navigation and accessible text sizes remain usable', async ({ browser }) => {
+ const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();await page.goto('/');
+ await page.locator('#pinInput').fill('246810');await page.locator('#pinConfirm').fill('246810');await page.locator('#lockSubmit').click();await expect(page.locator('#app')).toBeVisible();
+ await expect(page.locator('#mainNav .nav-item[data-view="dashboard"]')).toBeVisible();await expect(page.locator('#mainNav .nav-item[data-view="students"]')).toBeVisible();await expect(page.locator('#mainNav .nav-item[data-view="grades"]')).toBeVisible();await expect(page.locator('#mainNav .nav-more summary')).toBeVisible();
+ await page.locator('#mainNav .nav-more summary').click();await page.locator('#mainNav .nav-more-menu [data-view="help"]').click();await expect(page.locator('#view-help')).toBeVisible();
+ await page.locator('#fontScale').selectOption('xlarge');await expect(page.locator('html')).toHaveAttribute('data-font-scale','xlarge');await page.reload();
+ await page.locator('#pinInput').fill('246810');await page.locator('#lockSubmit').click();await page.locator('#mainNav .nav-more summary').click();await page.locator('#mainNav .nav-more-menu [data-view="help"]').click();await expect(page.locator('#fontScale')).toHaveValue('xlarge');
+ const d=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(d.s-d.w).toBeLessThanOrEqual(2);await context.close();
+});
