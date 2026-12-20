@@ -173,7 +173,7 @@ test('mobile full-screen menu, installation prompt and accessible text sizes', a
  const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();await page.goto('/');
  await page.locator('#pinInput').fill('246810');await page.locator('#pinConfirm').fill('246810');await page.locator('#lockSubmit').click();await expect(page.locator('#app')).toBeVisible();
  await expect(page.locator('#mobileMenuButton')).toBeVisible();await expect(page.locator('#mainNav')).toBeHidden();await expect(page.locator('#mobileMenuOverlay')).toBeHidden();
- await expect(page.locator('#installPromptCard')).toBeVisible();await page.locator('#installAppButton').click();await expect(page.locator('#installHelpDialog')).toBeVisible();await expect(page.locator('#installHelpText')).toContainText('περιήγησης');await page.locator('#installHelpDialog [data-close]').click();
+ await expect(page.locator('#installPromptCard')).toBeVisible();await page.locator('#installAppButton').click();await expect(page.locator('#installHelpDialog')).toBeVisible();await expect(page.locator('#installHelpText')).toContainText('περιήγησης');await page.locator('#installHelpDialog [data-close]').first().click();
  await page.locator('#dismissInstallPrompt').click();await expect(page.locator('#installPromptCard')).toBeHidden();
  await page.locator('#mobileMenuButton').click();await expect(page.locator('#mobileMenuOverlay')).toBeVisible();await expect(page.locator('.mobile-menu-tile')).toHaveCount(6);
  const bounds=await page.locator('.mobile-menu-screen').boundingBox();expect(bounds.height).toBeGreaterThan(600);
