@@ -144,3 +144,14 @@ body.mobile-menu-open{overflow:hidden}
 }
 
 @media(max-width:900px){.sidebar .side-brand,.sidebar .side-label,.sidebar .sidebar-bottom{display:none!important}}
+
+
+/* Persistent backup reminder after first setup and every saved data change. */
+.backup-reminder{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 22px 0;padding:16px 18px;border:1px solid #e8c879;border-radius:14px;background:#fff9e9;color:#654d18;box-shadow:0 4px 14px rgba(90,68,20,.06)}
+.backup-reminder[hidden]{display:none!important}
+.backup-reminder strong{display:block;font-size:15px;color:#614713}
+.backup-reminder p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#745d2b}
+.backup-reminder-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.backup-reminder-actions .primary{min-height:42px}
+.backup-reminder-actions .text-button{min-height:40px;color:#725b2d}
+@media(max-width:760px){.backup-reminder{margin:12px 12px 0;padding:14px;align-items:flex-start;flex-direction:column;gap:10px}.backup-reminder-actions{width:100%}.backup-reminder-actions .primary{flex:1}}
