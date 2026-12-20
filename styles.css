@@ -40,7 +40,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .overview-grade-table{min-width:600px}
 @media(max-width:700px){.overview-controls{align-items:flex-start;flex-direction:column}.overview-comparison{align-items:flex-start;flex-direction:column}.overview-grade-table{min-width:620px}}
 
-/* Mobile-first accessibility and simplified navigation — 2.6.3 */
+/* Mobile-first accessibility and simplified navigation — 2.7.0 */
 @media(max-width:760px){
 body{font-size:17px;padding-bottom:78px}
 .sidebar{position:fixed;inset:auto 0 0;width:100%;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dfe7ef;box-shadow:0 -8px 26px rgba(19,47,75,.12);z-index:30}
@@ -84,3 +84,49 @@ html[data-font-scale="xlarge"] .view .panel h2,html[data-font-scale="xlarge"] .v
 @media(min-width:761px){.nav-more{display:contents}#mobileMore{display:none}.nav-more-menu{display:contents}}
 
 @media(max-width:760px){.nav-more-menu{display:none}.nav-more.is-open .nav-more-menu{display:grid}}
+
+/* 2.7.0 — one persistent mobile menu button and full-screen navigation */
+.mobile-menu-button{display:none}
+.mobile-menu-overlay{position:fixed;inset:0;z-index:1000;background:#f3f6fa;color:#1d2c3b;overflow-y:auto;overscroll-behavior:contain}
+.mobile-menu-overlay:not([hidden]){display:flex}
+.mobile-menu-screen{width:100%;min-height:100vh;min-height:100dvh;padding:clamp(22px,5vw,42px);display:flex;flex-direction:column;gap:24px;background:linear-gradient(180deg,#f8fbff 0%,#edf3f9 100%)}
+.mobile-menu-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;max-width:900px;width:100%;margin:0 auto}
+.mobile-menu-header .eyebrow{font-size:12px;color:#52718e;margin:0 0 10px}
+.mobile-menu-header h2{font-size:clamp(25px,5vw,34px);line-height:1.2;color:#102b46;margin:0 0 8px}
+.mobile-menu-header p:last-child{font-size:16px;line-height:1.5;color:#60758a;margin:0}
+.mobile-menu-close{width:52px;height:52px;flex:0 0 52px;border:1px solid #d6e0e9;border-radius:16px;background:#fff;color:#294660;font-size:32px;line-height:1}
+.mobile-menu-grid{width:100%;max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mobile-menu-tile{min-height:142px;border:1px solid #dce5ee;border-radius:19px;background:#fff;box-shadow:0 5px 16px rgba(24,54,82,.06);padding:19px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:8px;color:#183d5d;transition:transform .15s,box-shadow .15s}
+.mobile-menu-tile:active{transform:scale(.985)}
+.mobile-menu-tile>span{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#eaf2fc;color:#3478c8;font-size:24px}
+.mobile-menu-tile b{font-size:19px;line-height:1.25;color:#173b5b}
+.mobile-menu-tile small{font-size:14px;line-height:1.4;color:#718397}
+.mobile-menu-lock{width:100%;max-width:900px;min-height:56px;margin:auto auto 0;border:1px solid #e6d9d9;border-radius:14px;background:#fff;color:#9b4248;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.mobile-menu-lock span{font-size:23px}
+.install-prompt-card{display:flex;align-items:center;gap:16px;margin:16px 0;padding:17px 19px;border:1px solid #cbdced;border-radius:16px;background:linear-gradient(110deg,#f5f9ff,#fff);box-shadow:0 4px 16px rgba(28,53,79,.05)}
+.install-prompt-symbol{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:#e4effb;color:#2868a8;font-size:30px;font-weight:700}
+.install-prompt-copy{flex:1;min-width:0}.install-prompt-copy b{display:block;color:#173b5b;font-size:17px;line-height:1.35}.install-prompt-copy p{margin:5px 0 0;color:#6b7e91;font-size:14px;line-height:1.5}
+.install-prompt-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.install-prompt-actions .primary{min-height:46px;font-size:15px}.install-prompt-actions .text-button{font-size:14px;min-height:42px}
+.install-help-dialog{width:min(620px,calc(100vw - 24px))}.install-help-steps p{padding:12px 14px;border:1px solid #e5ebf1;border-radius:11px;background:#f8fafc;font-size:15px;line-height:1.55;color:#526579}
+@media(max-width:760px){
+ body{padding-bottom:94px}
+ .sidebar{height:auto;min-height:76px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
+ .sidebar nav{display:none!important}
+ .mobile-menu-button{width:100%;max-width:520px;min-height:60px;padding:8px 18px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:16px;background:#173f65;color:#fff;box-shadow:0 5px 15px rgba(17,48,77,.22);font-size:19px;font-weight:800;letter-spacing:.5px}
+ .mobile-menu-button[aria-expanded="true"]{background:#245d8e}
+ .mobile-menu-icon{font-size:24px;line-height:1}
+ .mobile-menu-hint{font-size:12px;font-weight:500;letter-spacing:0;color:#d4e5f4}
+ .mobile-menu-screen{padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));gap:20px}
+ .mobile-menu-grid{gap:11px}
+ .mobile-menu-tile{min-height:132px;padding:15px;border-radius:16px}
+ .mobile-menu-tile b{font-size:17px}
+ .mobile-menu-tile small{font-size:13px}
+ .install-prompt-card{align-items:flex-start;flex-wrap:wrap;padding:15px;gap:12px}
+ .install-prompt-copy{flex:1 1 calc(100% - 65px)}
+ .install-prompt-copy b{font-size:16px}
+ .install-prompt-copy p{font-size:14px}
+ .install-prompt-actions{width:100%;padding-left:60px}
+ .install-prompt-actions .primary{flex:1}
+}
+@media(max-width:380px){.mobile-menu-grid{grid-template-columns:1fr}.mobile-menu-tile{min-height:106px;display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;column-gap:13px}.mobile-menu-tile>span{grid-row:1/3}.mobile-menu-tile b{align-self:end}.mobile-menu-tile small{align-self:start}}
+@media(min-width:761px){.mobile-menu-overlay{display:none!important}.mobile-menu-button{display:none!important}}

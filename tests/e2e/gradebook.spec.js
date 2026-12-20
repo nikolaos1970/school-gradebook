@@ -159,12 +159,24 @@ test('responsive layouts: phone, tablet and desktop keep key controls usable', a
   }
 });
 
-test('mobile navigation and accessible text sizes remain usable', async ({ browser }) => {
+test('mobile full-screen menu, installation prompt and accessible text sizes', async ({ browser }) => {
  const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();await page.goto('/');
  await page.locator('#pinInput').fill('246810');await page.locator('#pinConfirm').fill('246810');await page.locator('#lockSubmit').click();await expect(page.locator('#app')).toBeVisible();
- await expect(page.locator('#mainNav .nav-item[data-view="dashboard"]')).toBeVisible();await expect(page.locator('#mainNav .nav-item[data-view="students"]')).toBeVisible();await expect(page.locator('#mainNav .nav-item[data-view="grades"]')).toBeVisible();await expect(page.locator('#mobileMore')).toBeVisible();await expect(page.locator('.nav-more-menu')).toBeHidden();
- await page.locator('#mobileMore').click();await expect(page.locator('.nav-more-menu')).toBeVisible();await page.locator('#mainNav .nav-more-menu [data-view="help"]').click();await expect(page.locator('#view-help')).toBeVisible();await expect(page.locator('.nav-more-menu')).toBeHidden();
+ await expect(page.locator('#mobileMenuButton')).toBeVisible();await expect(page.locator('#mainNav')).toBeHidden();await expect(page.locator('#mobileMenuOverlay')).toBeHidden();
+ await expect(page.locator('#installPromptCard')).toBeVisible();await page.locator('#installAppButton').click();await expect(page.locator('#installHelpDialog')).toBeVisible();await expect(page.locator('#installHelpText')).toContainText('πρόγραμμα περιήγησης');await page.locator('#installHelpDialog [data-close]').click();
+ await page.locator('#dismissInstallPrompt').click();await expect(page.locator('#installPromptCard')).toBeHidden();
+ await page.locator('#mobileMenuButton').click();await expect(page.locator('#mobileMenuOverlay')).toBeVisible();await expect(page.locator('.mobile-menu-tile')).toHaveCount(6);
+ const bounds=await page.locator('.mobile-menu-screen').boundingBox();expect(bounds.height).toBeGreaterThan(600);
+ await page.keyboard.press('Escape');await expect(page.locator('#mobileMenuOverlay')).toBeHidden();
+ await page.locator('#mobileMenuButton').click();await page.locator('.mobile-menu-tile[data-mobile-view="help"]').click();await expect(page.locator('#view-help')).toBeVisible();await expect(page.locator('#mobileMenuOverlay')).toBeHidden();
  await page.locator('#fontScale').selectOption('xlarge');await expect(page.locator('html')).toHaveAttribute('data-font-scale','xlarge');await page.reload();
- await page.locator('#pinInput').fill('246810');await page.locator('#lockSubmit').click();await page.locator('#mobileMore').click();await page.locator('#mainNav .nav-more-menu [data-view="help"]').click();await expect(page.locator('#fontScale')).toHaveValue('xlarge');
+ await page.locator('#pinInput').fill('246810');await page.locator('#lockSubmit').click();await page.locator('#mobileMenuButton').click();await page.locator('.mobile-menu-tile[data-mobile-view="help"]').click();await expect(page.locator('#fontScale')).toHaveValue('xlarge');
  const d=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(d.s-d.w).toBeLessThanOrEqual(2);await context.close();
+});
+
+test('desktop keeps the familiar sidebar navigation and hides the mobile menu control', async ({ page }) => {
+ await page.setViewportSize({width:1280,height:800});await page.goto('/');
+ await page.locator('#pinInput').fill('246810');await page.locator('#pinConfirm').fill('246810');await page.locator('#lockSubmit').click();await expect(page.locator('#app')).toBeVisible();
+ await expect(page.locator('#mainNav')).toBeVisible();await expect(page.locator('#mainNav [data-view="students"]')).toBeVisible();await expect(page.locator('#mobileMenuButton')).toBeHidden();
+ await page.locator('#mainNav [data-view="help"]').click();await expect(page.locator('#view-help')).toBeVisible();
 });
