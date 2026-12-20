@@ -1,4 +1,4 @@
-/* School Gradebook 2.5.9 — local-first encrypted application. */
+/* School Gradebook 2.7.1 — local-first encrypted application. */
 'use strict';
 const $=id=>document.getElementById(id);let installPromptEvent=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPromptEvent=e;const b=$('installAppButton');if(b)b.textContent='Εγκατάσταση εφαρμογής'});window.addEventListener('appinstalled',()=>{const c=$('installPromptCard');if(c)c.hidden=true;try{localStorage.removeItem('sgb-install-dismissed-2.7.1')}catch{}});let DB_NAME='school-gradebook-secure';const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1',DEMO_PIN='246810',DB_VERSION=1,STORE='vault',META_KEY='gradebook-meta-v1';
 const DEFAULT_FIELDS=['ΤΕΣΤ 1','ΤΕΣΤ 2','ΔΙΑΓΩΝΙΣΜΑ 1','ΤΕΣΤ 3','ΤΕΣΤ 4','ΔΙΑΓΩΝΙΣΜΑ 2','Α΄ ΤΕΤΡΑΜΗΝΟ','Β΄ ΤΕΤΡΑΜΗΝΟ'];
