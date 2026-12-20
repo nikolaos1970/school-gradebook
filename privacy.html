@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="Ενημέρωση ιδιωτικότητας και τεχνικής λειτουργίας του Σχολικού Βαθμολογίου">
+<title>Ιδιωτικότητα — Σχολικό Βαθμολόγιο</title>
+<style>
+:root{color-scheme:light;--ink:#172b40;--muted:#526579;--line:#dce5ed;--paper:#f4f7fb;--blue:#17466b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(900px,calc(100% - 32px));margin:36px auto;padding:clamp(22px,5vw,48px);background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px #19344b0c}
+h1,h2{line-height:1.25;color:#102b46}h1{font-size:clamp(1.8rem,4vw,2.5rem);margin:.2em 0}h2{font-size:1.25rem;margin:2em 0 .5em}p,li{max-width:75ch}a{color:var(--blue);overflow-wrap:anywhere}.meta,.note{color:var(--muted)}.note{padding:14px 18px;border-left:4px solid #6d8da8;background:#f3f7fa;border-radius:8px}.back{display:inline-block;margin-bottom:20px;text-decoration:none;font-weight:650}
+</style>
+</head>
+<body><main>
+<a class="back" href="./">← Επιστροφή στο Σχολικό Βαθμολόγιο</a>
+<p class="meta">Ενημέρωση ιδιωτικότητας · Έκδοση 2.7.4 · 20 Δεκεμβρίου 2026</p>
+<h1>Ιδιωτικότητα και δεδομένα</h1>
+<p>Το Σχολικό Βαθμολόγιο έχει σχεδιαστεί ως τοπική (local-first) εφαρμογή. Δεν απαιτεί λογαριασμό, δεν περιλαμβάνει analytics, διαφημίσεις ή τηλεμετρία και δεν αποστέλλει στον δημιουργό τα ονόματα μαθητών, τους βαθμούς ή τις σημειώσεις τους.</p>
+<p><strong>Σημαντική διευκρίνιση:</strong> η εφαρμογή επεξεργάζεται δεδομένα τοπικά στη συσκευή για να λειτουργεί. Η ακριβής δήλωση είναι ότι δεν συλλέγει ούτε διαβιβάζει το περιεχόμενο του βαθμολογίου σε υπηρεσία του δημιουργού ή σε κεντρικό διακομιστή.</p>
+<h2>Τοπική αποθήκευση και κρυπτογράφηση</h2>
+<p>Τα δεδομένα αποθηκεύονται στη βάση IndexedDB του συγκεκριμένου browser και προφίλ χρήστη. Το περιεχόμενο κρυπτογραφείται τοπικά με AES-GCM 256 bit. Το κλειδί παράγεται από το PIN με PBKDF2/SHA-256 και 310.000 επαναλήψεις. Αυτό δεν αποτελεί πιστοποίηση ασφάλειας ούτε εγγύηση ότι η συσκευή ή ο browser είναι απαραβίαστα.</p>
+<p>Η διαγραφή δεδομένων ιστοτόπου, η απώλεια συσκευής, η χρήση άλλου browser ή προφίλ και ορισμένες ρυθμίσεις ιδιωτικής περιήγησης μπορεί να καταστήσουν τα δεδομένα μη διαθέσιμα. Η απώλεια PIN μπορεί να καταστήσει αδύνατη την αποκρυπτογράφηση.</p>
+<h2>Επικοινωνία δικτύου και πάροχος φιλοξενίας</h2>
+<p>Η εφαρμογή φορτώνει τα αρχεία της από τον ιστότοπο και ελέγχει το τοπικό αρχείο έκδοσης <code>version.json</code> για νέες εκδόσεις. Τα αιτήματα αυτά δεν περιλαμβάνουν το περιεχόμενο του βαθμολογίου.</p>
+<p>Ο ιστότοπος φιλοξενείται μέσω GitHub Pages. Η επίσημη τεκμηρίωση του GitHub αναφέρει ότι η διεύθυνση IP των επισκεπτών καταγράφεται και αποθηκεύεται για λόγους ασφάλειας. Πρόκειται για τεχνικά δεδομένα πρόσβασης που διαχειρίζεται ο πάροχος φιλοξενίας, όχι για μαθητικά δεδομένα που στέλνει η εφαρμογή στον δημιουργό.</p>
+<ul><li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages — Data collection</a></li><li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a></li></ul>
+<h2>Email και αναφορές</h2>
+<p>Η εφαρμογή δεν αποστέλλει αυτόματα αναφορές. Αν ο χρήστης στείλει email, το μήνυμα και τυχόν συνημμένα διαβιβάζονται μέσω των υπηρεσιών email. Μην αποστέλλετε πραγματικά ονόματα μαθητών, βαθμούς, PIN ή αρχεία backup.</p>
+<h2>Αντίγραφα ασφαλείας</h2>
+<p>Το backup δημιουργείται κατόπιν ενέργειας του χρήστη και αποθηκεύεται ως αρχείο στη θέση που επιλέγει. Ο χρήστης είναι υπεύθυνος για τη φύλαξη και τη μεταφορά του.</p>
+<h2>Δοκιμαστική έκδοση</h2>
+<p>Η εφαρμογή βρίσκεται σε beta και μπορεί να περιέχει σφάλματα. Για τις δοκιμές χρησιμοποιήστε αποκλειστικά πλασματικά δεδομένα. Μην τη χρησιμοποιείτε ως μοναδικό μέσο τήρησης επίσημων σχολικών αρχείων. Πριν από χρήση πραγματικών στοιχείων μαθητών απαιτείται αξιολόγηση σύμφωνα με τις πολιτικές του σχολείου/αρμόδιου φορέα και τις οδηγίες του DPO, όπου απαιτείται.</p>
+<h2>Νομική ενημέρωση</h2>
+<p>Η εφαρμογή δεν καθορίζει από μόνη της ποιος είναι υπεύθυνος επεξεργασίας ή εκτελών την επεξεργασία. Οι ρόλοι εξαρτώνται από το ποιος αποφασίζει τους σκοπούς και τα μέσα της επεξεργασίας και από τις πραγματικές συνθήκες χρήσης. Η τοπική αποθήκευση δεν καταργεί τις υποχρεώσεις που μπορεί να ισχύουν βάσει GDPR.</p>
+<ul><li><a href="https://commission.europa.eu/law/law-topic/data-protection/data-protection-explained_en">Ευρωπαϊκή Επιτροπή — Επεξεργασία προσωπικών δεδομένων</a></li><li><a href="https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/application-gdpr_en">Ευρωπαϊκή Επιτροπή — Ρόλοι υπευθύνου και εκτελούντος</a></li><li><a href="https://eur-lex.europa.eu/eli/reg/2016/679">Κανονισμός (ΕΕ) 2016/679 — GDPR</a></li></ul>
+<p class="note">Η παρούσα ενημέρωση περιγράφει την τεχνική συμπεριφορά της έκδοσης 2.7.4 και δεν αποτελεί νομική γνωμοδότηση ή πιστοποίηση συμμόρφωσης.</p>
+<h2>Επικοινωνία</h2><p><a href="mailto:alis20668079@uniwa.gr">alis20668079@uniwa.gr</a><br><a href="mailto:taxidemata@hotmail.gr">taxidemata@hotmail.gr</a></p>
+</main></body></html>

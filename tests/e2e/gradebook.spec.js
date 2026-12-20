@@ -1,8 +1,21 @@
 const { test, expect } = require('@playwright/test');
 
+async function acknowledgeBetaNotice(page) {
+  const notice = page.locator('#betaNoticeDialog');
+  if (await notice.isVisible()) {
+    await expect(page.locator('#lockSubmit')).toBeDisabled();
+    await page.locator('#betaNoticeRead').check();
+    await page.locator('#acceptBetaNotice').click();
+    await expect(notice).toBeHidden();
+    await expect(page.locator('#lockSubmit')).toBeEnabled();
+  }
+}
+
+
 test('demo: setup, add school year, class, subject and rename class', async ({ page }) => {
   page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
   await page.goto('/');
+  await acknowledgeBetaNotice(page);
   await expect(page.locator('#lockScreen')).toBeVisible();
   await expect(page.locator('#lockSubmit')).toBeEnabled();
   await page.locator('#pinInput').fill('246810');
@@ -144,6 +157,7 @@ test('responsive layouts: phone, tablet and desktop keep key controls usable', a
     const context=await browser.newContext({viewport});
     const page=await context.newPage();
     await page.goto('/');
+  await acknowledgeBetaNotice(page);
     await page.locator('#pinInput').fill('246810');
     await page.locator('#pinConfirm').fill('246810');
     await page.locator('#lockSubmit').click();
@@ -171,6 +185,7 @@ test('responsive layouts: phone, tablet and desktop keep key controls usable', a
 
 test('mobile full-screen menu, installation prompt and accessible text sizes', async ({ browser }) => {
  const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();await page.goto('/');
+  await acknowledgeBetaNotice(page);
  await page.locator('#pinInput').fill('246810');await page.locator('#pinConfirm').fill('246810');await page.locator('#lockSubmit').click();await expect(page.locator('#app')).toBeVisible();
  await expect(page.locator('#mobileMenuButton')).toBeVisible();await expect(page.locator('#mainNav')).toBeHidden();await expect(page.locator('#mobileMenuOverlay')).toBeHidden();
  await expect(page.locator('#installPromptCard')).toBeVisible();await page.locator('#installAppButton').click();await expect(page.locator('#installHelpDialog')).toBeVisible();await expect(page.locator('#installHelpText')).toContainText('περιήγησης');await page.locator('#installHelpDialog [data-close]').first().click();
@@ -186,6 +201,7 @@ test('mobile full-screen menu, installation prompt and accessible text sizes', a
 
 test('desktop keeps the familiar sidebar navigation and hides the mobile menu control', async ({ page }) => {
  await page.setViewportSize({width:1280,height:800});await page.goto('/');
+  await acknowledgeBetaNotice(page);
  await page.locator('#pinInput').fill('246810');await page.locator('#pinConfirm').fill('246810');await page.locator('#lockSubmit').click();await expect(page.locator('#app')).toBeVisible();
  await expect(page.locator('#mainNav')).toBeVisible();await expect(page.locator('#mainNav [data-view="students"]')).toBeVisible();await expect(page.locator('#mobileMenuButton')).toBeHidden();
  await page.locator('#mainNav [data-view="help"]').click();await expect(page.locator('#view-help')).toBeVisible();
