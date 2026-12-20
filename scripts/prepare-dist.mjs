@@ -10,6 +10,7 @@ const files = [
   'favicon.svg',
   'brand-symbol.svg',
   'version.json',
+  'sw.js',
   'icon-192.png',
   'icon-512.png'
 ];
