@@ -1,0 +1,30 @@
+appId: gr.schoolgradebook.app
+productName: Σχολικό Βαθμολόγιο
+asar: true
+directories:
+  output: release
+files:
+  - electron/main.cjs
+  - dist/**
+  - package.json
+  - "!node_modules/.cache/**"
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+win:
+  target:
+    - nsis
+    - portable
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+portable:
+  artifactName: ${productName}-${version}-Windows-portable-${arch}.${ext}
+linux:
+  category: Education
+  target:
+    - AppImage
+    - deb
+  synopsis: Ιδιωτικό σχολικό βαθμολόγιο
+  description: Τοπικό, κρυπτογραφημένο σχολικό βαθμολόγιο για εκπαιδευτικούς.
