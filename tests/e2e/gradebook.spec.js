@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs/promises');
 
 test('demo: setup, add school year, class, subject and rename class', async ({ page }) => {
   page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
@@ -193,4 +194,152 @@ test('desktop keeps the familiar sidebar navigation and hides the mobile menu co
  await page.locator('#pinInput').fill('246810');await page.locator('#pinConfirm').fill('246810');await page.locator('#lockSubmit').click();await expect(page.locator('#app')).toBeVisible();
  await expect(page.locator('#mainNav')).toBeVisible();await expect(page.locator('#mainNav [data-view="students"]')).toBeVisible();await expect(page.locator('#mobileMenuButton')).toBeHidden();
  await page.locator('#mainNav [data-view="help"]').click();await expect(page.locator('#view-help')).toBeVisible();
+});
+
+
+test('encrypted full backup restores safely across a fresh browser profile', async ({ browser }) => {
+  const sourceContext = await browser.newContext();
+  const source = await sourceContext.newPage();
+  await source.goto('/');
+  await source.locator('#pinInput').fill('246810');
+  await source.locator('#pinConfirm').fill('246810');
+  await source.locator('#lockSubmit').click();
+  await expect(source.locator('#app')).toBeVisible();
+  await expect(source.locator('#backupReminder')).toBeVisible();
+
+  await source.locator('#mainNav [data-view="students"]').click();
+  await source.locator('#addStudent').click();
+  await source.locator('#studentSurname').fill('Αντίγραφο');
+  await source.locator('#studentName').fill('Επαναφορά');
+  await source.locator('#studentForm .dialog-actions button.primary').click();
+  await expect(source.locator('#studentTable')).toContainText('Αντίγραφο Επαναφορά');
+  await expect(source.locator('#backupReminder')).toBeVisible();
+
+  await source.locator('#mainNav [data-view="reports"]').click();
+  const downloadPromise = source.waitForEvent('download');
+  await source.locator('#exportBackup').click();
+  const backup = await downloadPromise;
+  expect(backup.suggestedFilename()).toMatch(/school-gradebook-.*\.sgb/);
+  const backupPath = await backup.path();
+  const backupText = await fs.readFile(backupPath, 'utf8');
+  const bundle = JSON.parse(backupText);
+  expect(bundle.format).toBe('SCHOOL-GRADEBOOK-BACKUP');
+  expect(bundle.version).toBe(2);
+  expect(bundle.data.cipher).toBeTruthy();
+  expect(backupText).not.toContain('Αντίγραφο');
+  await expect(source.locator('#backupReminder')).toBeHidden();
+  await sourceContext.close();
+
+  const targetContext = await browser.newContext();
+  const target = await targetContext.newPage();
+  await target.goto('/');
+  await target.locator('#pinInput').fill('975310');
+  await target.locator('#pinConfirm').fill('975310');
+  await target.locator('#lockSubmit').click();
+  await expect(target.locator('#app')).toBeVisible();
+  await target.locator('#mainNav [data-view="students"]').click();
+  await target.locator('#addStudent').click();
+  await target.locator('#studentSurname').fill('Τοπικός');
+  await target.locator('#studentName').fill('Μαθητής');
+  await target.locator('#studentForm .dialog-actions button.primary').click();
+  await expect(target.locator('#studentTable')).toContainText('Τοπικός Μαθητής');
+
+  await target.locator('#mainNav [data-view="reports"]').click();
+  const dialogMessages = [];
+  let nextPin = '000000';
+  let acceptRestore = false;
+  target.on('dialog', async dialog => {
+    dialogMessages.push({ type: dialog.type(), message: dialog.message() });
+    if (dialog.type() === 'prompt') await dialog.accept(nextPin);
+    else if (dialog.type() === 'confirm') {
+      if (acceptRestore) await dialog.accept();
+      else await dialog.dismiss();
+    } else await dialog.accept();
+  });
+
+  await target.locator('#backupFile').setInputFiles({ name: 'wrong-format.sgb', mimeType: 'application/json', buffer: Buffer.from('{"format":"NOT-A-BACKUP"}') });
+  await expect.poll(() => dialogMessages.some(d => d.message.includes('έγκυρο'))).toBe(true);
+  await target.locator('#mainNav [data-view="students"]').click();
+  await expect(target.locator('#studentTable')).toContainText('Τοπικός Μαθητής');
+
+  await target.locator('#mainNav [data-view="reports"]').click();
+  await target.locator('#backupFile').setInputFiles({ name: backup.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(backupText) });
+  await expect.poll(() => dialogMessages.some(d => d.message.includes('Λάθος PIN'))).toBe(true);
+  await target.locator('#mainNav [data-view="students"]').click();
+  await expect(target.locator('#studentTable')).toContainText('Τοπικός Μαθητής');
+  await expect(target.locator('#studentTable')).not.toContainText('Αντίγραφο Επαναφορά');
+
+  await target.locator('#mainNav [data-view="reports"]').click();
+  nextPin = '246810';
+  acceptRestore = false;
+  await target.locator('#backupFile').setInputFiles({ name: backup.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(backupText) });
+  await expect.poll(() => dialogMessages.filter(d => d.type === 'confirm').length).toBe(1);
+  await target.locator('#mainNav [data-view="students"]').click();
+  await expect(target.locator('#studentTable')).toContainText('Τοπικός Μαθητής');
+
+  await target.locator('#mainNav [data-view="reports"]').click();
+  acceptRestore = true;
+  await target.locator('#backupFile').setInputFiles({ name: backup.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(backupText) });
+  await expect.poll(() => dialogMessages.filter(d => d.type === 'confirm').length).toBe(2);
+  await expect(target.locator('#backupReminder')).toBeVisible();
+  await target.locator('#mainNav [data-view="students"]').click();
+  await expect(target.locator('#studentTable')).toContainText('Αντίγραφο Επαναφορά');
+  await expect(target.locator('#studentTable')).not.toContainText('Τοπικός Μαθητής');
+
+  await target.reload();
+  await expect(target.locator('#lockScreen')).toBeVisible();
+  await target.locator('#pinInput').fill('246810');
+  await target.locator('#lockSubmit').click();
+  await expect(target.locator('#app')).toBeVisible();
+  await target.locator('#mainNav [data-view="students"]').click();
+  await expect(target.locator('#studentTable')).toContainText('Αντίγραφο Επαναφορά');
+  await targetContext.close();
+});
+
+test('CSV and XLSX exchange files can be exported and imported as roster data', async ({ browser }) => {
+  const sourceContext = await browser.newContext();
+  const source = await sourceContext.newPage();
+  await source.goto('/');
+  await source.locator('#pinInput').fill('246810');
+  await source.locator('#pinConfirm').fill('246810');
+  await source.locator('#lockSubmit').click();
+  await expect(source.locator('#app')).toBeVisible();
+  await source.locator('#mainNav [data-view="students"]').click();
+  await source.locator('#addStudent').click();
+  await source.locator('#studentSurname').fill('Αρχεία');
+  await source.locator('#studentName').fill('Δοκιμής');
+  await source.locator('#studentAm').fill('FILE-001');
+  await source.locator('#studentForm .dialog-actions button.primary').click();
+  await source.locator('#mainNav [data-view="reports"]').click();
+
+  const xlsxPromise = source.waitForEvent('download');
+  await source.locator('#exportExcel').click();
+  const xlsx = await xlsxPromise;
+  const xlsxBuffer = await fs.readFile(await xlsx.path());
+
+  const csvPromise = source.waitForEvent('download');
+  await source.locator('#exportCsv').click();
+  const csv = await csvPromise;
+  const csvBuffer = await fs.readFile(await csv.path());
+  await sourceContext.close();
+
+  for (const file of [
+    { name: xlsx.suggestedFilename(), mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: xlsxBuffer },
+    { name: 'gradebook-export.csv', mimeType: 'text/csv', buffer: csvBuffer }
+  ]) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.locator('#pinInput').fill('135790');
+    await page.locator('#pinConfirm').fill('135790');
+    await page.locator('#lockSubmit').click();
+    await expect(page.locator('#app')).toBeVisible();
+    await page.locator('#mainNav [data-view="reports"]').click();
+    await page.locator('#excelFile').setInputFiles(file);
+    await page.locator('#mainNav [data-view="students"]').click();
+    await expect(page.locator('#studentTable')).toContainText('Αρχεία Δοκιμής');
+    await expect(page.locator('#studentTable')).toContainText('FILE-001');
+    await expect(page.locator('#backupReminder')).toBeVisible();
+    await context.close();
+  }
 });
