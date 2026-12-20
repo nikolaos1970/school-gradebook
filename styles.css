@@ -155,3 +155,41 @@ body.mobile-menu-open{overflow:hidden}
 .backup-reminder-actions .primary{min-height:42px}
 .backup-reminder-actions .text-button{min-height:40px;color:#725b2d}
 @media(max-width:760px){.backup-reminder{margin:12px 12px 0;padding:14px;align-items:flex-start;flex-direction:column;gap:10px}.backup-reminder-actions{width:100%}.backup-reminder-actions .primary{flex:1}}
+
+/* Turquoise hover treatment for the main navigation */
+.nav-item{
+  transition:background-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+.nav-item:hover{
+  background:#25b7ad;
+  color:#fff;
+  box-shadow:0 5px 14px rgba(37,183,173,.22);
+  transform:translateX(2px);
+}
+.nav-item.active{
+  background:rgba(37,183,173,.17);
+  color:#fff;
+  box-shadow:inset 3px 0 #49d4c8;
+}
+.nav-item.active:hover{
+  background:#218f89;
+  color:#fff;
+  box-shadow:inset 3px 0 #8ce8df,0 5px 14px rgba(37,183,173,.2);
+}
+@media(hover:none){
+  .nav-item:hover{
+    background:transparent;
+    color:#b8c8d8;
+    box-shadow:none;
+    transform:none;
+  }
+  .nav-item.active:hover{
+    background:rgba(37,183,173,.17);
+    color:#fff;
+    box-shadow:inset 3px 0 #49d4c8;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-item{transition:none}
+  .nav-item:hover{transform:none}
+}
