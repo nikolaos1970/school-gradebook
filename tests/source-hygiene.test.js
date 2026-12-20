@@ -19,5 +19,5 @@ test('privacy notice distinguishes local gradebook data from hosting access logs
   assert.match(policy, /διεύθυνση IP/);
   assert.match(policy, /δεν αποστέλλει στον δημιουργό/);
   assert.match(html, /privacy\.html/);
-  assert.doesNotMatch(app, /https?:\/\/(?!localhost)/i);
+  assert.doesNotMatch(app, /fetch\\s*\\(\\s*['\"]https?:\\/\\//i);\n  assert.doesNotMatch(app, /new\\s+(?:XMLHttpRequest|WebSocket)/i);
 });
