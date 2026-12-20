@@ -23,4 +23,14 @@ test('privacy notice distinguishes local gradebook data from hosting access logs
   assert.doesNotMatch(app, /fetch\s*\(\s*['"]https?:\/\//i);
   assert.doesNotMatch(app, /new\s+(?:XMLHttpRequest|WebSocket)/i);
 });
-\ntest('beta onboarding requires explicit acknowledgement before PIN setup', () => {\n  const html = fs.readFileSync('index.html', 'utf8');\n  const app = fs.readFileSync('app.js', 'utf8');\n  assert.match(html, /id=\"betaNoticeDialog\"/);\n  assert.match(html, /μόνο πλασματικά δεδομένα/);\n  assert.match(html, /αντίγραφα ασφαλείας/);\n  assert.match(html, /δεν καταργεί δικαιώματα/);\n  assert.match(app, /betaNoticeDialog/);\n  assert.match(app, /localStorage\.setItem\(BETA_NOTICE_KEY,'accepted'\)/);\n});\n
+
+test('beta onboarding requires explicit acknowledgement before PIN setup', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const app = fs.readFileSync('app.js', 'utf8');
+  assert.match(html, /id=\"betaNoticeDialog\"/);
+  assert.match(html, /μόνο πλασματικά δεδομένα/);
+  assert.match(html, /αντίγραφα ασφαλείας/);
+  assert.match(html, /δεν καταργεί δικαιώματα/);
+  assert.match(app, /betaNoticeDialog/);
+  assert.match(app, /localStorage\.setItem\(BETA_NOTICE_KEY,'accepted'\)/);
+});
