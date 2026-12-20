@@ -1,1 +1,24 @@
-{"name":"school-gradebook","private":true,"scripts":{"test":"node --test"}}
+{
+  "name": "school-gradebook",
+  "version": "2.7.5",
+  "description": "Local-first encrypted school gradebook",
+  "author": "Νικόλαος Παπανικολόπουλος Ι.",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "test": "node --test",
+    "build:web": "node scripts/prepare-dist.mjs",
+    "dist:win": "npm run build:web && electron-builder --win nsis portable --x64",
+    "dist:linux": "npm run build:web && electron-builder --linux AppImage deb --x64"
+  },
+  "dependencies": {
+    "@capacitor/core": "7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "7.4.3",
+    "@capacitor/cli": "7.4.3",
+    "electron": "39.2.7",
+    "electron-builder": "26.0.12"
+  }
+}
