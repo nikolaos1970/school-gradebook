@@ -148,7 +148,7 @@ test('responsive layouts: phone, tablet and desktop keep key controls usable', a
     await page.locator('#pinConfirm').fill('246810');
     await page.locator('#lockSubmit').click();
     await expect(page.locator('#app')).toBeVisible();
-    if (viewport.width <= 760) {
+    if (viewport.width <= 900) {
       await expect(page.locator('#mobileMenuButton')).toBeVisible();
       await page.locator('#mobileMenuButton').click();
       await expect(page.locator('#mobileMenuOverlay')).toBeVisible();
