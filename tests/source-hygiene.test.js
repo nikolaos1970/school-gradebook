@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const files = ['index.html', 'app.js', 'gradebook-core.js', 'styles.css', 'sw.js', 'manifest.webmanifest', 'privacy.html'];
+
 test('production assets contain no assistant branding or tracking parameters', () => {
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');
@@ -19,5 +20,6 @@ test('privacy notice distinguishes local gradebook data from hosting access logs
   assert.match(policy, /διεύθυνση IP/);
   assert.match(policy, /δεν αποστέλλει στον δημιουργό/);
   assert.match(html, /privacy\.html/);
-  assert.doesNotMatch(app, /fetch\\s*\\(\\s*['\"]https?:\\/\\//i);\n  assert.doesNotMatch(app, /new\\s+(?:XMLHttpRequest|WebSocket)/i);
+  assert.doesNotMatch(app, /fetch\s*\(\s*['"]https?:\/\//i);
+  assert.doesNotMatch(app, /new\s+(?:XMLHttpRequest|WebSocket)/i);
 });
