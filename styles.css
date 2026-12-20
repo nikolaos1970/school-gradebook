@@ -40,7 +40,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .overview-grade-table{min-width:600px}
 @media(max-width:700px){.overview-controls{align-items:flex-start;flex-direction:column}.overview-comparison{align-items:flex-start;flex-direction:column}.overview-grade-table{min-width:620px}}
 
-/* Mobile-first accessibility and simplified navigation — 2.6.0 */
+/* Mobile-first accessibility and simplified navigation — 2.6.1 */
 @media(max-width:760px){
 body{font-size:17px;padding-bottom:78px}
 .sidebar{position:fixed;inset:auto 0 0;width:100%;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dfe7ef;box-shadow:0 -8px 26px rgba(19,47,75,.12);z-index:30}
@@ -80,3 +80,5 @@ html[data-font-scale="xlarge"] body{font-size:20px}
 html[data-font-scale="xlarge"] .view p,html[data-font-scale="xlarge"] .view label,html[data-font-scale="xlarge"] .view td,html[data-font-scale="xlarge"] .view th,html[data-font-scale="xlarge"] .view button,html[data-font-scale="xlarge"] .view input,html[data-font-scale="xlarge"] .view select,html[data-font-scale="xlarge"] .view textarea{font-size:1.16em}
 html[data-font-scale="xlarge"] .view .panel h2,html[data-font-scale="xlarge"] .view .section-toolbar h2{font-size:1.25em}
 @media(max-width:760px){html[data-font-scale="large"] .nav-item,html[data-font-scale="xlarge"] .nav-item{font-size:12px}html[data-font-scale="large"] .nav-more-menu .nav-item,html[data-font-scale="xlarge"] .nav-more-menu .nav-item{font-size:16px}}
+
+@media(min-width:761px){.nav-more{display:contents}.nav-more>summary{display:none}.nav-more-menu{display:contents}}
