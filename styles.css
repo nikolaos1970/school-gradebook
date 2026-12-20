@@ -40,7 +40,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .overview-grade-table{min-width:600px}
 @media(max-width:700px){.overview-controls{align-items:flex-start;flex-direction:column}.overview-comparison{align-items:flex-start;flex-direction:column}.overview-grade-table{min-width:620px}}
 
-/* Mobile-first accessibility and simplified navigation — 2.7.2 */
+/* Mobile-first accessibility and simplified navigation — 2.7.3 */
 @media(max-width:760px){
 body{font-size:17px;padding-bottom:78px}
 .sidebar{position:fixed;inset:auto 0 0;width:100%;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dfe7ef;box-shadow:0 -8px 26px rgba(19,47,75,.12);z-index:30}
@@ -85,7 +85,7 @@ html[data-font-scale="xlarge"] .view .panel h2,html[data-font-scale="xlarge"] .v
 
 @media(max-width:760px){.nav-more-menu{display:none}.nav-more.is-open .nav-more-menu{display:grid}}
 
-/* 2.7.2 — one persistent mobile menu button and full-screen navigation */
+/* 2.7.3 — one persistent mobile menu button and full-screen navigation */
 .mobile-menu-button{display:none}
 .mobile-menu-overlay{position:fixed;inset:0;z-index:1000;background:#f3f6fa;color:#1d2c3b;overflow-y:auto;overscroll-behavior:contain}
 .mobile-menu-overlay:not([hidden]){display:flex}
@@ -142,3 +142,5 @@ body.mobile-menu-open{overflow:hidden}
  .mobile-menu-overlay:not([hidden]){display:flex!important}
  .main-area{margin:0}
 }
+
+@media(max-width:900px){.sidebar .side-brand,.sidebar .side-label,.sidebar .sidebar-bottom{display:none!important}}
