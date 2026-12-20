@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='school-gradebook-v2.7.7';
+const CACHE='school-gradebook-v2.7.8';
 const CORE_ASSETS=[
-  './','./index.html','./styles.css?v=2.7.7',
+  './','./index.html','./styles.css?v=2.7.8',
   './gradebook-core.js?v=2.7.7','./app.js?v=2.7.7',
   './manifest.webmanifest','./favicon.svg','./brand-symbol.svg','./version.json'
 ];
