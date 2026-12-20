@@ -150,6 +150,8 @@ test('responsive layouts: phone, tablet and desktop keep key controls usable', a
     await expect(page.locator('#app')).toBeVisible();
     if (viewport.width <= 900) {
       await expect(page.locator('#mobileMenuButton')).toBeVisible();
+      await expect(page.locator('.side-brand')).toBeHidden();
+      await expect(page.locator('.sidebar-bottom')).toBeHidden();
       await page.locator('#mobileMenuButton').click();
       await expect(page.locator('#mobileMenuOverlay')).toBeVisible();
       await page.locator('.mobile-menu-tile[data-mobile-view="students"]').click();
