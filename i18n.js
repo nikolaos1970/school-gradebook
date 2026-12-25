@@ -79,13 +79,13 @@
 
   function normalizeLocale(value) {
     const candidate = String(value || '').trim().toLowerCase().split(/[-_]/)[0];
-    return Object.prototype.hasOwnProperty.call(LOCALE_TAGS, candidate) ? candidate : DEFAULT_LOCALE;
+    return Object.prototype.hasOwnProperty.call(LOCALE_TAGS, candidate) ? candidate : null;
   }
 
   function readPreference() {
     try {
       const stored = root.localStorage && root.localStorage.getItem(STORAGE_KEY);
-      return AVAILABLE_LOCALES.includes(stored) ? stored : DEFAULT_LOCALE;
+      return stored && AVAILABLE_LOCALES.includes(stored) ? stored : DEFAULT_LOCALE;
     } catch (_) {
       return DEFAULT_LOCALE;
     }
@@ -93,8 +93,8 @@
 
   let currentLocale = readPreference();
 
-  function translate(key, params, locale) {
-    const selected = normalizeLocale(locale || currentLocale);
+  function translate(key, params) {
+    const selected = currentLocale;
     const message = (CATALOGS[selected] && CATALOGS[selected][key]) || CATALOGS.el[key] || key;
     if (!params || typeof params !== 'object') return message;
     return message.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
@@ -104,7 +104,7 @@
 
   function setLocale(locale) {
     const selected = normalizeLocale(locale);
-    if (!AVAILABLE_LOCALES.includes(selected)) {
+    if (!selected || !AVAILABLE_LOCALES.includes(selected)) {
       return { ok: false, locale: currentLocale, reason: 'not-fully-translated' };
     }
     if (selected === currentLocale) return { ok: true, locale: currentLocale, changed: false };
