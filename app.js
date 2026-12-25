@@ -1,4 +1,4 @@
-/* School Gradebook 2.8.2-beta.1 — local-first encrypted application. */
+/* School Gradebook 2.8.1 — local-first encrypted application. */
 'use strict';
 const $=id=>document.getElementById(id);let installPromptEvent=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPromptEvent=e;const b=$('installAppButton');if(b)b.textContent='Εγκατάσταση εφαρμογής'});window.addEventListener('appinstalled',()=>{const c=$('installPromptCard');if(c)c.hidden=true;try{localStorage.removeItem('sgb-install-dismissed-2.8.0')}catch{}});let DB_NAME='school-gradebook-secure';const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1',DEMO_PIN='123456',DB_VERSION=1,STORE='vault',META_KEY='gradebook-meta-v1';
 const DEFAULT_FIELDS=['ΤΕΣΤ 1','ΤΕΣΤ 2','ΔΙΑΓΩΝΙΣΜΑ 1','ΤΕΣΤ 3','ΤΕΣΤ 4','ΔΙΑΓΩΝΙΣΜΑ 2','Α΄ ΤΕΤΡΑΜΗΝΟ','Β΄ ΤΕΤΡΑΜΗΝΟ'];
@@ -26,10 +26,9 @@ function clearBackupNeeded(){backupNeededInMemory=false;backupReminderDismissed=
 function save(){saveQueue=saveQueue.catch(()=>{}).then(async()=>{if(!state||!cryptoKey)return;ensureActive();const payload=await encryptObject(state,cryptoKey);await dbPut('data',payload);markBackupNeeded()});return saveQueue}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}function error(id,m){$(id).textContent=m}
 function validateDomContract(){const requiredIds=["toast","resetForgottenPin","lockTitle","lockHelp","lockSubmit","pinConfirm","pinConfirmLabel","lockForm","pinInput","lockScreen","app","activeContext","studentCount","gradeCount","pendingCount","averageGrade","studentSearch","studentTable","emptyStudents","studentResultCount","gradeFieldSelect","gradeHead","gradeBody","editAssessment","removeAssessment","gradeSummary","recentEvents","calendarMonth","calendarGrid","selectedDayTitle","dayEvents","pageKicker","pageTitle","studentForm","studentId","deleteStudent","studentDialogTitle","studentNumber","studentAm","studentSurname","studentName","studentFather","studentMother","studentNotes","studentOther","studentDialog","assessmentForm","assessmentId","assessmentDialogTitle","assessmentName","assessmentType","assessmentDate","assessmentWeight","assessmentCategory","assessmentNotes","deleteAssessment","assessmentDialog","eventForm","eventId","eventDialogTitle","eventTitle","eventDate","eventTime","eventType","eventClass","eventNotes","deleteEvent","eventDialog","renameClassInput","renameClassDialog","renameSubjectInput","renameSubjectDialog","oldPin","newPin","newPinConfirm","pinDialog","pinForm","mainNav","mobileMenuButton","mobileMenuOverlay","closeMobileMenu","mobileMenuLock","installPromptCard","installAppButton","dismissInstallPrompt","installHelpDialog","quickAdd","yearSelect","classSelect","subjectSelect","addYearQuick","addClassQuick","renameYearButton","deleteYearButton","deleteClassButton","deleteSubjectButton","renameClassButton","renameClassForm","renameSubjectButton","renameSubjectForm","addYear","addClass","addSubject","addStudent","addAssessment","printGrades","printReport","addCalendarEvent","addDayEvent","prevMonth","nextMonth","todayMonth","exportBackup","importBackup","backupFile","exportCsv","exportExcel","importExcel","excelFile","importStudents","studentFile","editPin","lockNow","updateStatus","installUpdate","checkUpdates","classReportSummary","classReportTable","assessmentReportTable","printClassReport","studentProfileDialog","profileTitle","profileMeta","profileAverages","profileGrades","profileNotes","showStudentOverview","profileSingleView","profileOverviewView","profileSubjectChoices","profileOverviewContent","toggleProfileComparison","toggleProfileCharts","printStudentOverview","backToStudentProfile"];const missing=requiredIds.filter(id=>!document.getElementById(id));if(missing.length)throw new Error('Ασυμφωνία HTML/JavaScript. Λείπουν στοιχεία: '+missing.join(', '));}
-function selectedLanguageId(){try{return window.GradebookLocalization?.getActiveLanguage(localStorage)||'el'}catch{return 'el'}}
-async function setup(){validateDomContract();$('lockSubmit').disabled=true;$('lockForm').addEventListener('submit',unlock);if(DEMO_MODE)DB_NAME='school-gradebook-demo-v2';db=await openDb();let meta=await dbGet(META_KEY);if(DEMO_MODE&&!meta){const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(DEMO_PIN,salt),demo=demoState();await dbPut(META_KEY,{salt:b64(salt),check:await encryptObject({ok:'gradebook-v2'},key),mustChangePin:false});await dbPut('data',await encryptObject(demo,key));meta=await dbGet(META_KEY)}demoMustChangePin=false;isSetup=!!meta;$('resetForgottenPin').hidden=!meta;const english=selectedLanguageId()==='en';$('lockTitle').textContent=english?(meta?'Welcome back':'Welcome'):(meta?'Καλώς επέστρεψες':'Καλώς ήρθες');$('lockHelp').textContent=english?(meta?'Enter your PIN to unlock your gradebook.':'Create a PIN to protect your data.'):(meta?'Πληκτρολόγησε το PIN σου για να ξεκλειδώσεις το βαθμολόγιο.':'Δημιούργησε PIN για την προστασία των δεδομένων σου.');$('lockSubmit').textContent=english?(meta?'Unlock':'Create PIN'):(meta?'Ξεκλείδωμα':'Δημιουργία PIN');$('pinConfirmLabel').textContent=english?'Confirm PIN':'Επιβεβαίωση PIN';$('resetForgottenPin').textContent=english?'Forgot PIN – reset application':'Ξέχασα το PIN – επαναφορά εφαρμογής';try{const lockId=selectedLanguageId(),lockPack=lockId==='el'?null:window.GradebookLocalization.getPack(lockId,localStorage,{compatibility:1});window.GradebookLocalization.applyTextMessages($('lockScreen'),{'lock.workspace':'ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ','lock.pin':'PIN (6–32 ψηφία)','lock.confirm':'Επιβεβαίωση PIN','lock.reset':'Ξέχασα το PIN – επαναφορά εφαρμογής','lock.demoLink':'▶ Δοκίμασε το demo με έτοιμα δεδομένα'},lockPack)}catch(error){console.warn('Language labels unavailable',error)}$('pinConfirm').hidden=!!meta;$('pinConfirmLabel').hidden=!!meta;if(DEMO_MODE){$('demoBanner').hidden=false;$('lockTitle').textContent=english?'Demo environment ready':'Έτοιμο δοκιμαστικό περιβάλλον';$('lockHelp').textContent=english?'Use the fixed PIN 123456 to enter the demo. The PIN is also shown below.':'Για είσοδο στο demo χρησιμοποίησε το σταθερό PIN 123456. Το PIN εμφανίζεται και παρακάτω.';$('pinInput').value=DEMO_PIN;$('pinConfirm').hidden=true;$('pinConfirmLabel').hidden=true;$('lockSubmit').textContent=english?'Enter demo':'Είσοδος στο demo';$('resetForgottenPin').hidden=true;$('demoNotice').hidden=false;$('importBackup').hidden=true;$('editPin').hidden=true;}if(!window.isSecureContext){$('lockHelp').textContent='Για κρυπτογράφηση απαιτείται HTTPS ή localhost. Άνοιξε την εφαρμογή από ασφαλή σύνδεση.';$('lockSubmit').disabled=true}else if(!(DEMO_MODE&&meta?.mustChangePin)){$('lockSubmit').disabled=false}}
+async function setup(){validateDomContract();$('lockSubmit').disabled=true;$('lockForm').addEventListener('submit',unlock);if(DEMO_MODE)DB_NAME='school-gradebook-demo-v2';db=await openDb();let meta=await dbGet(META_KEY);if(DEMO_MODE&&!meta){const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(DEMO_PIN,salt),demo=demoState();await dbPut(META_KEY,{salt:b64(salt),check:await encryptObject({ok:'gradebook-v2'},key),mustChangePin:false});await dbPut('data',await encryptObject(demo,key));meta=await dbGet(META_KEY)}demoMustChangePin=false;isSetup=!!meta;$('resetForgottenPin').hidden=!meta;$('lockTitle').textContent=meta?'Καλώς επέστρεψες':'Καλώς ήρθες';$('lockHelp').textContent=meta?'Πληκτρολόγησε το PIN σου για να ξεκλειδώσεις το βαθμολόγιο.':'Δημιούργησε PIN για την προστασία των δεδομένων σου.';$('lockSubmit').textContent=meta?'Ξεκλείδωμα':'Δημιουργία PIN';$('pinConfirm').hidden=!!meta;$('pinConfirmLabel').hidden=!!meta;if(DEMO_MODE){$('demoBanner').hidden=false;$('lockTitle').textContent='Έτοιμο δοκιμαστικό περιβάλλον';$('lockHelp').textContent='Για είσοδο στο demo χρησιμοποίησε το σταθερό PIN 123456. Το PIN εμφανίζεται και παρακάτω.';$('pinInput').value=DEMO_PIN;$('pinConfirm').hidden=true;$('pinConfirmLabel').hidden=true;$('lockSubmit').textContent='Είσοδος στο demo';$('resetForgottenPin').hidden=true;$('demoNotice').hidden=false;$('importBackup').hidden=true;$('editPin').hidden=true;}if(!window.isSecureContext){$('lockHelp').textContent='Για κρυπτογράφηση απαιτείται HTTPS ή localhost. Άνοιξε την εφαρμογή από ασφαλή σύνδεση.';$('lockSubmit').disabled=true}else if(!(DEMO_MODE&&meta?.mustChangePin)){$('lockSubmit').disabled=false}}
 async function unlock(e){e.preventDefault();error('lockError','');const pin=$('pinInput').value;if(!/^\d{6,32}$/.test(pin)){error('lockError','Το PIN πρέπει να αποτελείται από 6 έως 32 ψηφία.');return}try{if(!isSetup){if(pin!==$('pinConfirm').value){error('lockError','Τα PIN δεν ταιριάζουν.');return}const salt=crypto.getRandomValues(new Uint8Array(16));cryptoKey=await deriveKey(pin,salt);state=defaultState();await dbPut(META_KEY,{salt:b64(salt),check:await encryptObject({ok:'gradebook-v2'},cryptoKey)});await save()}else{const meta=await dbGet(META_KEY);cryptoKey=await deriveKey(pin,unb64(meta.salt));const check=await decryptObject(meta.check,cryptoKey);if(!String(check.ok||'').startsWith('gradebook'))throw Error('PIN');const payload=await dbGet('data');state=payload?normalizeState(await decryptObject(payload,cryptoKey)):defaultState();if(DEMO_MODE){upgradeDemoSubject();ensureActive();await save()}else ensureActive()}$('pinInput').value='';$('pinConfirm').value='';$('lockScreen').hidden=true;$('app').hidden=false;renderAll();renderBackupReminder();showView('dashboard');}catch(e){console.error(e);error('lockError',e.message==='PIN'?'Το PIN δεν είναι σωστό.':'Δεν ήταν δυνατή η ανάγνωση των δεδομένων. Έλεγξε το PIN ή το backup.')}}
-function lock(){cryptoKey=null;state=null;$('app').hidden=true;$('lockScreen').hidden=false;$('resetForgottenPin').hidden=true;const english=selectedLanguageId()==='en';$('lockTitle').textContent=english?(DEMO_MODE?'Demo environment ready':'Application locked'):(DEMO_MODE?'Έτοιμο δοκιμαστικό περιβάλλον':'Η εφαρμογή κλειδώθηκε');$('lockHelp').textContent=english?(DEMO_MODE?'Use the fixed PIN 123456 to enter the demo.':'Enter your PIN to continue.'):(DEMO_MODE?'Για είσοδο στο demo χρησιμοποίησε το σταθερό PIN 123456.':'Πληκτρολόγησε το PIN σου για να συνεχίσεις.');$('pinInput').value=DEMO_MODE?DEMO_PIN:'';$('pinConfirm').hidden=true;$('pinConfirmLabel').hidden=true;$('lockSubmit').textContent=english?(DEMO_MODE?'Enter demo':'Unlock'):(DEMO_MODE?'Είσοδος στο demo':'Ξεκλείδωμα');isSetup=true}
+function lock(){cryptoKey=null;state=null;$('app').hidden=true;$('lockScreen').hidden=false;$('resetForgottenPin').hidden=true;$('lockTitle').textContent=DEMO_MODE?'Έτοιμο δοκιμαστικό περιβάλλον':'Η εφαρμογή κλειδώθηκε';$('lockHelp').textContent=DEMO_MODE?'Για είσοδο στο demo χρησιμοποίησε το σταθερό PIN 123456.':'Πληκτρολόγησε το PIN σου για να συνεχίσεις.';$('pinInput').value=DEMO_MODE?DEMO_PIN:'';$('pinConfirm').hidden=true;$('pinConfirmLabel').hidden=true;$('lockSubmit').textContent=DEMO_MODE?'Είσοδος στο demo':'Ξεκλείδωμα';isSetup=true}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function students(){return state.students.filter(x=>x.yearId===state.activeYear&&x.classId===state.activeClass).sort((a,b)=>(a.number||9999)-(b.number||9999)||`${a.surname} ${a.name}`.localeCompare(`${b.surname} ${b.name}`,'el'))}
 function fields(){return(activeObjects().s?.fields||[]).slice().sort((a,b)=>a.order-b.order)}
@@ -66,7 +65,7 @@ function renderCalendar(){const y=calendarCursor.getFullYear(),m=calendarCursor.
 function renderDayEvents(){const d=new Date(`${selectedDate}T12:00:00`);$('selectedDayTitle').textContent=d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'});const ev=state.calendar.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''));$('dayEvents').innerHTML=ev.map(e=>`<button class="event-item event-edit" data-edit-event="${esc(e.id)}" style="width:100%;text-align:left;background:white;border:0"><div class="event-date"><b>${e.time?esc(e.time):'—'}</b><small>${esc(({lesson:'μάθημα',exam:'τεστ',task:'εργασία',reminder:'note',other:'άλλο'})[e.type]||'')}</small></div><div class="event-info"><b>${esc(e.title)}</b><small>${esc(e.group||e.notes||'Χωρίς πρόσθετες σημειώσεις')}</small></div><span>›</span></button>`).join('')||'<div class="empty-state"><div>◷</div><b>Ελεύθερη ημέρα</b><p>Δεν έχεις προγραμματίσει κάτι για αυτή την ημερομηνία.</p></div>'}
 function renderAll(){ensureActive();renderSelectors();renderStats();renderStudents();renderGrades();renderRecent();renderCalendar();renderClassReport()}
 function openMobileMenu(){const overlay=$('mobileMenuOverlay');if(!overlay)return;overlay.hidden=false;overlay.setAttribute('aria-hidden','false');$('mobileMenuButton').setAttribute('aria-expanded','true');document.body.classList.add('mobile-menu-open');$('closeMobileMenu').focus()}function closeMobileMenu(){const overlay=$('mobileMenuOverlay');if(!overlay||overlay.hidden)return;overlay.hidden=true;overlay.setAttribute('aria-hidden','true');$('mobileMenuButton').setAttribute('aria-expanded','false');document.body.classList.remove('mobile-menu-open');$('mobileMenuButton').focus()}
-const viewInfo={dashboard:['ΚΑΛΩΣ ΗΡΘΕΣ','Επισκόπηση'],students:['ΟΡΓΑΝΩΣΗ ΤΑΞΗΣ','Μητρώο μαθητών'],grades:['ΑΞΙΟΛΟΓΗΣΗ','Βαθμολόγιο'],calendar:['ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ','Ημερολόγιο καθηγητή'],reports:['ΕΛΕΓΧΟΣ & ΑΣΦΑΛΕΙΑ','Αναφορές & δεδομένα'],help:['ΟΔΗΓΙΕΣ & ΥΠΟΣΤΗΡΙΞΗ','Βοήθεια']};const viewInfoEnglish={dashboard:['WELCOME','Overview'],students:['CLASS ORGANIZATION','Student register'],grades:['ASSESSMENT','Gradebook'],calendar:['PLANNING','Teacher calendar'],reports:['REVIEW & DATA','Reports & data'],help:['GUIDES & SUPPORT','Help']};function showView(v,trackHistory=true){if(!viewInfo[v])return;closeMobileMenu();if(trackHistory&&v!==currentView)history.pushState({sgbBack:true,view:v},'',location.href);currentView=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));document.querySelectorAll('.nav-item[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));let english=false;try{english=window.GradebookLocalization?.getActiveLanguage(localStorage)==='en'}catch{}const labels=english?viewInfoEnglish:viewInfo;$('pageKicker').textContent=labels[v][0];$('pageTitle').textContent=labels[v][1];if(v==='calendar')renderCalendar();if(v==='grades')renderGrades();if(v==='reports')renderClassReport()}function initAndroidBackNavigation(){history.pushState({sgbBack:true,view:'dashboard'},'',location.href);window.addEventListener('popstate',event=>{const openDialog=[...document.querySelectorAll('dialog[open]')].pop();if(openDialog){openDialog.close();history.pushState({sgbBack:true,view:currentView},'',location.href);return}if(!$('mobileMenuOverlay').hidden){closeMobileMenu();history.pushState({sgbBack:true,view:currentView},'',location.href);return}if(event.state?.sgbBack&&viewInfo[event.state.view]){showView(event.state.view,false);return}showView('dashboard',false);history.pushState({sgbBack:true,view:'dashboard'},'',location.href)})}
+const viewInfo={dashboard:['ΚΑΛΩΣ ΗΡΘΕΣ','Επισκόπηση'],students:['ΟΡΓΑΝΩΣΗ ΤΑΞΗΣ','Μητρώο μαθητών'],grades:['ΑΞΙΟΛΟΓΗΣΗ','Βαθμολόγιο'],calendar:['ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ','Ημερολόγιο καθηγητή'],reports:['ΕΛΕΓΧΟΣ & ΑΣΦΑΛΕΙΑ','Αναφορές & δεδομένα'],help:['ΟΔΗΓΙΕΣ & ΥΠΟΣΤΗΡΙΞΗ','Βοήθεια']};function showView(v,trackHistory=true){if(!viewInfo[v])return;closeMobileMenu();if(trackHistory&&v!==currentView)history.pushState({sgbBack:true,view:v},'',location.href);currentView=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));document.querySelectorAll('.nav-item[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageKicker').textContent=viewInfo[v][0];$('pageTitle').textContent=viewInfo[v][1];if(v==='calendar')renderCalendar();if(v==='grades')renderGrades();if(v==='reports')renderClassReport()}function initAndroidBackNavigation(){history.pushState({sgbBack:true,view:'dashboard'},'',location.href);window.addEventListener('popstate',event=>{const openDialog=[...document.querySelectorAll('dialog[open]')].pop();if(openDialog){openDialog.close();history.pushState({sgbBack:true,view:currentView},'',location.href);return}if(!$('mobileMenuOverlay').hidden){closeMobileMenu();history.pushState({sgbBack:true,view:currentView},'',location.href);return}if(event.state?.sgbBack&&viewInfo[event.state.view]){showView(event.state.view,false);return}showView('dashboard',false);history.pushState({sgbBack:true,view:'dashboard'},'',location.href)})}
 function openStudent(id){const st=state.students.find(x=>x.id===id);$('studentForm').reset();$('studentId').value=st?.id||'';$('deleteStudent').hidden=!st;$('studentDialogTitle').textContent=st?'Επεξεργασία μαθητή':'Νέος μαθητής';$('studentNumber').value=st?.number??students().length+1;$('studentAm').value=st?.am||'';$('studentSurname').value=st?.surname||'';$('studentName').value=st?.name||'';$('studentFather').value=st?.father||'';$('studentMother').value=st?.mother||'';$('studentNotes').value=st?.notes||'';$('studentOther').value=st?.other||'';$('studentDialog').showModal()}
 async function deleteStudent(){const id=$('studentId').value,st=state.students.find(x=>x.id===id);if(!st)return;if(!confirm('Να διαγραφεί ο μαθητής '+st.surname+' '+st.name+'; Θα διαγραφούν και οι βαθμοί του.'))return;state.students=state.students.filter(x=>x.id!==id);await save();$('studentDialog').close();renderAll();toast('Ο μαθητής διαγράφηκε.')}
 async function saveStudent(e){e.preventDefault();const id=$('studentId').value,old=state.students.find(x=>x.id===id),obj={id:id||uid(),yearId:state.activeYear,classId:state.activeClass,number:Number($('studentNumber').value)||null,am:$('studentAm').value.trim(),surname:$('studentSurname').value.trim(),name:$('studentName').value.trim(),father:$('studentFather').value.trim(),mother:$('studentMother').value.trim(),notes:$('studentNotes').value.trim(),other:$('studentOther').value.trim(),grades:old?.grades||{}};if(old)Object.assign(old,obj);else state.students.push(obj);await save();$('studentDialog').close();renderAll();toast('Η καρτέλα μαθητή αποθηκεύτηκε.')}
@@ -108,161 +107,7 @@ async function importExcel(file){try{let rows;if(file.name.toLowerCase().endsWit
 async function resetForgottenPin(){if(!isSetup)return;if(!confirm('Ξέχασες το PIN; Μπορείς να ορίσεις νέο μόνο διαγράφοντας όλα τα τοπικά δεδομένα της εφαρμογής. Η ενέργεια είναι οριστική. Συνέχεια;'))return;const word=prompt('Για επιβεβαίωση, πληκτρολόγησε ΔΙΑΓΡΑΦΗ:');if(word!=='ΔΙΑΓΡΑΦΗ')return;try{if(db)db.close();const request=indexedDB.deleteDatabase(DB_NAME);request.onsuccess=()=>location.reload();request.onerror=()=>alert('Δεν ήταν δυνατή η διαγραφή. Κλείσε άλλες καρτέλες της εφαρμογής και δοκίμασε ξανά.');request.onblocked=()=>alert('Η βάση χρησιμοποιείται από άλλη καρτέλα. Κλείσε όλες τις καρτέλες της εφαρμογής και δοκίμασε ξανά.')}catch(e){alert('Αποτυχία επαναφοράς: '+e.message)}}
 async function changePin(e){e.preventDefault();error('pinError','');if(DEMO_MODE){error('pinError','Το PIN του demo είναι σταθερό και δεν μπορεί να αλλάξει.');return}const old=$('oldPin').value,np=$('newPin').value;if(np!==$('newPinConfirm').value){error('pinError','Τα νέα PIN δεν ταιριάζουν.');return}if(!/^\d{6,32}$/.test(np)){error('pinError','Το νέο PIN πρέπει να έχει 6–32 ψηφία.');return}let meta,oldKey;try{meta=await dbGet(META_KEY);oldKey=await deriveKey(old,unb64(meta.salt));await decryptObject(meta.check,oldKey)}catch{error('pinError','Το τρέχον PIN δεν είναι σωστό.');return}try{const salt=crypto.getRandomValues(new Uint8Array(16)),newKey=await deriveKey(np,salt),data=await encryptObject(state,newKey),check=await encryptObject({ok:'gradebook-v2'},newKey),newMeta={...meta,salt:b64(salt),check,mustChangePin:false};await dbPutMany([[META_KEY,newMeta],['data',data]]);cryptoKey=newKey;demoMustChangePin=false;markBackupNeeded();$('pinDialog').close();$('pinDialogClose').hidden=false;$('pinDialogCancel').hidden=false;$('pinForm').reset();toast('Το PIN άλλαξε επιτυχώς.')}catch(e){console.error(e);error('pinError','Δεν ήταν δυνατή η ασφαλής αποθήκευση της αλλαγής. Τα προηγούμενα στοιχεία σύνδεσης διατηρήθηκαν.')}}
 async function deleteAssessmentFromSelection(){const id=$('gradeFieldSelect').value;if(id){$('assessmentId').value=id;await deleteAssessment()}}
-function printGrades(){showView('grades');window.print()}
-async function initLanguagePackControls(){
- const api=window.GradebookLocalization,select=$('languageSelect'),file=$('languagePackFile'),status=$('languagePackStatus');
- if(!api||!select||!file)return;
- const options={compatibility:1};
- const defaults={
-  "lock.workspace":"ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ","lock.pin":"PIN (6–32 ψηφία)","lock.confirm":"Επιβεβαίωση PIN","lock.reset":"Ξέχασα το PIN – επαναφορά εφαρμογής","lock.demoLink":"▶ Δοκίμασε το demo με έτοιμα δεδομένα",
-  "nav.overview":"Επισκόπηση","nav.students":"Μαθητές","nav.grades":"Βαθμολόγιο","nav.more":"Περισσότερα",
-  "nav.calendar":"Ημερολόγιο","nav.reports":"Αναφορές & δεδομένα","nav.help":"Βοήθεια & οδηγίες","nav.lock":"Κλείδωμα",
-  "menu.title":"Τι θέλεις να κάνεις;","menu.subtitle":"Επίλεξε μία από τις βασικές λειτουργίες.",
-  "menu.overview":"Επισκόπηση","menu.overview.help":"Σχολικό έτος και συνολική εικόνα",
-  "menu.students":"Μαθητές","menu.students.help":"Μητρώο και ατομικές καρτέλες",
-  "menu.grades":"Βαθμολόγιο","menu.grades.help":"Αξιολογήσεις και βαθμοί",
-  "menu.calendar":"Ημερολόγιο","menu.calendar.help":"Μαθήματα και υπενθυμίσεις",
-  "menu.reports":"Αναφορές & δεδομένα","menu.reports.help":"Στατιστικά, Excel και αντίγραφα",
-  "menu.help":"Βοήθεια & ρυθμίσεις","menu.help.help":"Οδηγίες και μέγεθος γραμμάτων",
-  "menu.lock":"Κλείδωμα εφαρμογής","top.local":"Τοπική εφαρμογή","top.new":"＋ Νέα καταχώριση",
-  "help.languages.eyebrow":"ΓΛΩΣΣΕΣ","help.languages.title":"Προαιρετικά γλωσσικά πακέτα",
-  "help.languages.description":"Εγκατάστησε ένα γλωσσικό πακέτο από αρχείο JSON ή επίλεξε μια γλώσσα που έχει ήδη εγκατασταθεί σε αυτή τη συσκευή. Τα πακέτα αποθηκεύονται τοπικά και δεν μεταβάλλουν μαθητολόγια ή βαθμούς.",
-  "help.languages.select":"Γλώσσα εφαρμογής","help.languages.greek":"Ελληνικά (προεπιλογή)",
-  "help.languages.english":"Αγγλικά (δοκιμαστική προεπισκόπηση)","help.languages.import":"Εγκατάσταση γλωσσικού πακέτου (.json)",
-  "help.languages.note":"Το αγγλικό πακέτο είναι προς το παρόν δοκιμαστικό και δεν μεταφράζει όλες τις οθόνες, αναφορές, διαλόγους ή εκτυπώσεις. Τα Ελληνικά παραμένουν η πλήρης προεπιλεγμένη γλώσσα.",
-  "help.languages.status":"Οι ρυθμίσεις γλώσσας αποθηκεύονται σε αυτή τη συσκευή.",
-  "help.addToDevice":"Πρόσθεσε την εφαρμογή στη συσκευή σου",
-  "help.noWarranty":"Δωρεάν διάθεση – χωρίς εγγύηση",
-  "help.localStorage":"Τοπική αποθήκευση",
-  "help.compatibility":"Συμβατότητα συσκευών",
-  "help.installUpdate":"Εγκατάσταση τώρα",
-  "help.checkUpdates":"Έλεγχος νέας έκδοσης",
-  "help.updates":"Έλεγχος νέας έκδοσης",
-  "help.backups":"Αντίγραφα ασφαλείας και συσκευές",
-  "help.excel":"Μαζική εισαγωγή μαθητών και εξαγωγή",
-  "help.calendar":"Προγραμματισμός",
-  "help.studentReports":"Ατομική και συνολική εικόνα",
-  "help.grades":"Αξιολογήσεις και βαθμοί",
-  "help.studentManagement":"Προσθήκη, επεξεργασία και διαγραφή",
-  "help.structure":"Σχολικά έτη, τμήματα και μαθήματα",
-  "help.gettingStarted":"Ξεκίνημα και PIN",
-  "help.author":"Δημιουργός και άδεια χρήσης",
-  "help.install":"Πρόσβαση από την αρχική οθόνη",
-  "help.palette":"Έτοιμη παλέτα",
-  "help.colors":"Προσαρμογή χρωμάτων",
-  "help.fontSize":"Μέγεθος εμφάνισης",
-  "help.accessibility":"Μέγεθος γραμμάτων και εμφάνιση",
-  "help.subtitle":"Οδηγός για τη διαχείριση σχολικής δομής, μαθητών, βαθμών, ημερολογίου και αντιγράφων ασφαλείας.",
-  "help.title":"Βοήθεια & οδηγίες",
-  "reports.addSubject":"＋ Μάθημα",
-  "reports.addClass":"＋ Τμήμα",
-  "reports.addYear":"＋ Σχολικό έτος",
-  "reports.schoolStructure":"Σχολικά έτη, τμήματα, μαθήματα",
-  "reports.changePin":"Αλλαγή PIN",
-  "reports.securityText":"Άλλαξε το PIN πρόσβασης. Η εφαρμογή κλειδώνει αυτόματα μετά από αδράνεια.",
-  "reports.security":"Προστασία πρόσβασης",
-  "reports.backupRestore":"↑ Επαναφορά πλήρους backup",
-  "reports.backupCreate":"↓ Δημιουργία πλήρους backup (.sgb)",
-  "reports.backup":"Αντίγραφο ασφαλείας",
-  "home.welcome":"Καλή συνέχεια!",
-  "home.subtitle":"Όλα όσα χρειάζεσαι για την τάξη σου, σε ένα ασφαλές σημείο.",
-  "home.context":"Σχολικό έτος και τάξη",
-  "home.year":"Σχολικό έτος",
-  "home.addYear":"＋ Προσθήκη σχολικού έτους",
-  "home.renameYear":"Μετονομασία σχολικού έτους",
-  "home.deleteYear":"Διαγραφή σχολικού έτους",
-  "home.class":"Τάξη / Τμήμα",
-  "home.addClass":"＋ Προσθήκη τάξης / τμήματος",
-  "home.renameClass":"Μετονομασία τάξης / τμήματος",
-  "home.deleteClass":"Διαγραφή τάξης / τμήματος",
-  "home.subject":"Μάθημα",
-  "home.addSubject":"＋ Προσθήκη μαθήματος",
-  "home.renameSubject":"Μετονομασία μαθήματος",
-  "home.deleteSubject":"Διαγραφή μαθήματος",
-  "home.recent":"Πρόσφατη δραστηριότητα",
-  "home.calendarLink":"Ημερολόγιο →",
-  "home.quickActions":"Γρήγορες ενέργειες",
-  "students.title":"Μητρώο μαθητών",
-  "students.subtitle":"Οι μαθητές του επιλεγμένου σχολικού έτους και τμήματος.",
-  "students.import":"↑ Εισαγωγή CSV",
-  "students.add":"＋ Προσθήκη μαθητή",
-  "students.number":"Α/Α",
-  "students.name":"Ονοματεπώνυμο",
-  "students.id":"Αριθμός μητρώου",
-  "students.average":"Μέσος όρος",
-  "common.actions":"Ενέργειες",
-  "students.empty":"Πρόσθεσε μαθητές ή εισήγαγε μια λίστα CSV.",
-  "grades.title":"Βαθμολόγιο τάξης",
-  "grades.subtitle":"Συγκεντρωτική εικόνα αξιολογήσεων ανά μαθητή.",
-  "grades.add":"＋ Νέα αξιολόγηση",
-  "common.printPdf":"Εκτύπωση / PDF",
-  "grades.assessment":"Αξιολόγηση",
-  "common.edit":"Επεξεργασία",
-  "common.delete":"Διαγραφή",
-  "grades.hint":"Επίλεξε κελί για καταχώριση βαθμού. Επιτρεπτό εύρος 0–20.",
-  "calendar.title":"Ημερολόγιο καθηγητή",
-  "calendar.subtitle":"Μαθήματα, διαγωνίσματα, εργασίες και προσωπικές υπενθυμίσεις.",
-  "calendar.add":"＋ Νέα καταχώριση",
-  "calendar.today":"Σήμερα",
-  "reports.title":"Αναφορές & δεδομένα",
-  "reports.subtitle":"Εξαγωγή, αντίγραφα ασφαλείας και ρυθμίσεις εφαρμογής.",
-  "reports.exportTitle":"Εξαγωγή βαθμολογίας",
-  "reports.exportExcel":"↓ Εξαγωγή Excel (.xlsx)",
-  "reports.importExcel":"↑ Εισαγωγή Excel (.xlsx)",
-  "reports.exportCsv":"↓ Εξαγωγή CSV",
-  "reports.print":"▧ Εκτύπωση αναφοράς / PDF",
-  "reports.summary":"Συγκεντρωτική αναφορά",
-  "reports.performance":"Επίδοση μαθητών",
-  "reports.byAssessment":"Μέσος όρος ανά αξιολόγηση"
- };
- const apply=()=>{
-  const id=api.getActiveLanguage(localStorage,options);
-  const pack=id==='el'?null:api.getPack(id,localStorage,options);
-  api.applyTextMessages(document,defaults,pack);
-  document.documentElement.lang=id==='el'?'el':id;
-  document.documentElement.dir=pack?.direction||'ltr';
-  if(typeof currentView==='string'&&viewInfo[currentView])showView(currentView,false);
- };
- const refresh=()=>{
-  const active=api.getActiveLanguage(localStorage,options);
-  const installed=api.listInstalledPacks(localStorage,options);
-  select.innerHTML='<option value="el">'+(api.getActiveLanguage(localStorage,options)==='el'?'Ελληνικά (προεπιλογή)':'Greek (default)')+'</option>'+installed.map(p=>'<option value="'+p.id+'">'+p.name.replace(/[&<>"']/g,'')+'</option>').join('');
-  select.value=installed.some(p=>p.id===active)||active==='el'?active:'el';
-  $('removeLanguagePack').hidden=select.value==='el'||select.value==='en';
- };
- try{refresh();apply()}catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση των γλωσσικών ρυθμίσεων.'}
- try{
-  if(!api.getPack('en',localStorage,options)){
-   const response=await fetch('./locales/en.json',{cache:'no-store'});
-   if(!response.ok)throw Error('Δεν ήταν δυνατή η φόρτωση του ενσωματωμένου αγγλικού πακέτου.');
-   api.installPack(await response.json(),localStorage,options);
-   refresh();apply();
-  }
- }catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση του ενσωματωμένου αγγλικού πακέτου.'}
- select.addEventListener('change',()=>{
-  try{api.setActiveLanguage(select.value,localStorage,options);refresh();apply();$('removeLanguagePack').hidden=select.value==='el'||select.value==='en';status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
-  catch(error){status.textContent=error.message}
- });
- $('installLanguagePack').addEventListener('click',()=>file.click());
- $('removeLanguagePack').addEventListener('click',()=>{
-  const id=select.value;if(id==='el'||id==='en')return;
-  if(!confirm('Να αφαιρεθεί το γλωσσικό πακέτο '+id+';'))return;
-  try{api.removePack(id,localStorage);refresh();apply();status.textContent='Το γλωσσικό πακέτο αφαιρέθηκε. Η εφαρμογή επέστρεψε στα Ελληνικά.'}
-  catch(error){status.textContent=error.message}
- });
- file.addEventListener('change',async()=>{
-  const chosen=file.files&&file.files[0];if(!chosen)return;
-  try{
-   if(chosen.size>262144)throw Error('Το αρχείο υπερβαίνει το επιτρεπόμενο μέγεθος των 256 KB.');
-   const parsed=JSON.parse(await chosen.text());
-   const result=api.installPack(parsed,localStorage,options);
-   status.textContent='Εγκαταστάθηκε: '+result.name+' ('+result.id+'). Επίλεξέ το από τη λίστα.';
-   api.setActiveLanguage(result.id,localStorage,options);refresh();apply();$('removeLanguagePack').hidden=result.id==='en';
-  }catch(error){status.textContent=error.message||'Το γλωσσικό πακέτο δεν ήταν έγκυρο.'}
-  finally{file.value=''}
- });
-}
-function bind(){initAndroidBackNavigation();initLanguagePackControls();initInstallPrompt();if(DEMO_MODE){$('editPin').hidden=true;$('lockNow').hidden=true;$('pinDialog').addEventListener('cancel',e=>{if(demoMustChangePin)e.preventDefault()})}
+function printGrades(){showView('grades');window.print()}function bind(){initAndroidBackNavigation();initInstallPrompt();if(DEMO_MODE){$('editPin').hidden=true;$('lockNow').hidden=true;$('pinDialog').addEventListener('cancel',e=>{if(demoMustChangePin)e.preventDefault()})}
 $('mainNav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){showView(b.dataset.view);const more=$('mainNav').querySelector('.nav-more');if(more)more.classList.remove('is-open');$('mobileMore')?.setAttribute('aria-expanded','false')}});$('mobileMenuButton').addEventListener('click',openMobileMenu);$('closeMobileMenu').addEventListener('click',closeMobileMenu);$('mobileMenuOverlay').addEventListener('click',e=>{if(e.target===$('mobileMenuOverlay')){closeMobileMenu();return}const b=e.target.closest('[data-mobile-view]');if(b)showView(b.dataset.mobileView)});$('mobileMenuLock').addEventListener('click',()=>{closeMobileMenu();lock()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mobileMenuOverlay').hidden)closeMobileMenu()});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showView(b.dataset.goto));$('quickAdd').onclick=()=>openEvent();document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>({student:()=>openStudent(),assessment:openAssessment,event:()=>openEvent()}[b.dataset.action])());
 $('yearSelect').onchange=async e=>{state.activeYear=e.target.value;const{y}=activeObjects();state.activeClass=y?.classes[0]?.id||null;state.activeSubject=y?.classes[0]?.subjects[0]?.id||null;await save();renderAll()};$('classSelect').onchange=async e=>{state.activeClass=e.target.value;const{c}=activeObjects();state.activeSubject=c?.subjects[0]?.id||null;await save();renderAll()};$('subjectSelect').onchange=async e=>{state.activeSubject=e.target.value;await save();renderAll()};$('addYearQuick').onclick=addYear;$('addClassQuick').onclick=addClass;$('addSubjectQuick').onclick=addSubject;$('renameYearButton').onclick=renameYear;$('deleteYearButton').onclick=deleteYear;$('deleteClassButton').onclick=deleteClass;$('deleteSubjectButton').onclick=deleteSubject;$('renameClassButton').onclick=renameClass;$('renameClassForm').onsubmit=saveClassName;$('renameSubjectButton').onclick=renameSubject;$('renameSubjectForm').onsubmit=saveSubjectName;$('addYear').onclick=addYear;$('addClass').onclick=addClass;$('addSubject').onclick=addSubject;
 $('addStudent').onclick=()=>openStudent();$('studentSearch').oninput=renderStudents;$('studentForm').onsubmit=saveStudent;$('deleteStudent').onclick=deleteStudent;$('studentTable').onclick=e=>{const edit=e.target.closest('[data-edit-student]'),grades=e.target.closest('[data-open-grades]');if(edit)openStudent(edit.dataset.editStudent);if(grades){showView('grades');$('gradeFieldSelect').value=fields()[0]?.id||'';renderGrades()}const profile=e.target.closest('[data-open-profile]');if(profile)openStudentProfile(profile.dataset.openProfile)};
@@ -270,7 +115,7 @@ $('addAssessment').onclick=()=>openAssessment();$('assessmentForm').onsubmit=sav
 $('addCalendarEvent').onclick=()=>openEvent();$('addDayEvent').onclick=()=>openEvent();$('eventForm').onsubmit=saveEvent;$('deleteEvent').onclick=deleteEvent;$('calendarGrid').onclick=e=>{const d=e.target.closest('[data-day]');if(d){selectedDate=d.dataset.day;calendarCursor=new Date(`${selectedDate}T12:00:00`);renderCalendar()}};$('dayEvents').onclick=e=>{const b=e.target.closest('[data-edit-event]');if(b)openEvent(b.dataset.editEvent)};$('prevMonth').onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()};$('todayMonth').onclick=()=>{calendarCursor=new Date();selectedDate=isoDate(new Date());renderCalendar()};
 $('exportBackup').onclick=()=>exportBackup().catch(e=>alert(e.message||'Δεν ήταν δυνατή η δημιουργία backup.'));$('importBackup').onclick=()=>$('backupFile').click();$('backupFile').onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=''};$('backupReminderNow')?.addEventListener('click',()=>exportBackup().catch(e=>alert(e.message||'Δεν ήταν δυνατή η δημιουργία backup.')));$('backupReminderLater')?.addEventListener('click',()=>{backupReminderDismissed=true;renderBackupReminder()});$('exportCsv').onclick=exportCsv;$('exportExcel').onclick=exportExcel;$('importExcel').onclick=()=>$('excelFile').click();$('excelFile').onchange=e=>{if(e.target.files[0])importExcel(e.target.files[0]);e.target.value=''};$('importStudents').onclick=()=>$('studentFile').click();$('studentFile').onchange=e=>{if(e.target.files[0])importStudents(e.target.files[0]);e.target.value=''};$('editPin').onclick=()=>$('pinDialog').showModal();$('pinForm').onsubmit=changePin;$('resetForgottenPin').onclick=resetForgottenPin;$('lockNow').onclick=lock;$('mobileLock')?.addEventListener('click',lock);$('mobileMore')?.addEventListener('click',()=>{const more=$('mainNav').querySelector('.nav-more');if(!more)return;const open=more.classList.toggle('is-open');$('mobileMore').setAttribute('aria-expanded',String(open))});const fontScale=$('fontScale');if(fontScale){let savedScale='normal';try{savedScale=localStorage.getItem('sgb-font-scale')||'normal'}catch{}fontScale.value=savedScale;document.documentElement.dataset.fontScale=savedScale;fontScale.addEventListener('change',()=>{document.documentElement.dataset.fontScale=fontScale.value;try{localStorage.setItem('sgb-font-scale',fontScale.value)}catch{}})}
 initAppearanceControls();document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());$('printGrades').onclick=()=>{showView('grades');window.print()};['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));setInterval(()=>{if(cryptoKey&&Date.now()-lastActivity>10*60*1000)lock()},30000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&cryptoKey){setTimeout(()=>{if(document.hidden&&cryptoKey)lock()},120000)}})}
-let waitingWorker=null,applyUpdate=false;const APP_VERSION='2.8.2-beta.1';
+let waitingWorker=null,applyUpdate=false;const APP_VERSION='2.8.1';
 function initInstallPrompt(){const card=$('installPromptCard');if(!card)return;let dismissed=false;try{dismissed=localStorage.getItem('sgb-install-dismissed-2.8.0')==='1'}catch{}const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;card.hidden=standalone||dismissed;$('installAppButton').addEventListener('click',async()=>{if(!installPromptEvent){$('installHelpDialog').showModal();return}const promptEvent=installPromptEvent;installPromptEvent=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice.outcome==='accepted'){card.hidden=true;try{localStorage.removeItem('sgb-install-dismissed-2.8.0')}catch{}toast('Η εγκατάσταση ξεκίνησε.')}else{$('installAppButton').textContent='Δοκίμασε ξανά την εγκατάσταση'}}catch(e){console.warn('Install prompt failed',e);$('installHelpDialog').showModal()}});$('dismissInstallPrompt').addEventListener('click',()=>{card.hidden=true;try{localStorage.setItem('sgb-install-dismissed-2.8.0','1')}catch{}})}
 
 function offerWaitingUpdate(){if(!waitingWorker)return;$('updateStatus').textContent='Υπάρχει έτοιμη ενημέρωση. Μπορείς να την εγκαταστήσεις τώρα ή να συνεχίσεις αργότερα.';$('installUpdate').hidden=false}

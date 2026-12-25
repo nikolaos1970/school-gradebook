@@ -433,24 +433,3 @@ test('mobile menu settings: repeated Android back keeps the authenticated app op
   await expect(page.locator('#lockScreen')).toBeHidden();
   await context.close();
 });
-
-test('language settings install the English preview and switch back to Greek without touching grade data', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?demo=1');
-  await page.locator('#pinInput').fill('123456');
-  await page.locator('#lockSubmit').click();
-  await expect(page.locator('#app')).toBeVisible();
-  await page.locator('#mobileMenuButton').click();
-  await page.locator('.mobile-menu-tile[data-mobile-view="help"]').click();
-  await expect(page.locator('#languageSelect')).toBeVisible();
-  await expect(page.locator('#languageSelect')).toHaveValue('el');
-  await expect(page.locator('#languageSelect option[value="en"]')).toHaveCount(1);
-  await page.locator('#languageSelect').selectOption('en');
-  await expect(page.locator('#mainNav [data-view="dashboard"] [data-i18n="nav.overview"]')).toHaveText('Overview');
-  await expect(page.locator('#pageTitle')).toHaveText('Help');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.locator('#languagePackStatus')).toContainText('παραμένουν στα Ελληνικά');
-  await page.locator('#languageSelect').selectOption('el');
-  await expect(page.locator('#mainNav [data-view="dashboard"] [data-i18n="nav.overview"]')).toHaveText('Επισκόπηση');
-  await expect(page.locator('#lockScreen')).toBeHidden();
-});

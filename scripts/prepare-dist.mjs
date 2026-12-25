@@ -5,7 +5,6 @@ const files = [
   'index.html',
   'styles.css',
   'gradebook-core.js',
-  'localization-core.js',
   'app.js',
   'manifest.webmanifest',
   'favicon.svg',
@@ -25,6 +24,4 @@ for (const file of files) {
   }
   await cp(file, 'dist/' + file);
 }
-await mkdir('dist/locales', { recursive: true });
-await cp('locales', 'dist/locales', { recursive: true });
 console.log('Prepared offline application bundle in dist/.');

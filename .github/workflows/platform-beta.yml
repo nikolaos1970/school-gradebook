@@ -2,10 +2,7 @@ name: Build platform beta packages
 
 on:
   push:
-    branches:
-      - main
-      - feature/language-packs-mainline
-      - 'beta/**'
+    branches: [main]
   workflow_dispatch:
 
 permissions:
