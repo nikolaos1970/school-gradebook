@@ -240,7 +240,7 @@ async function initLanguagePackControls(){
   }
  }catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση του ενσωματωμένου αγγλικού πακέτου.'}
  select.addEventListener('change',()=>{
-  try{api.setActiveLanguage(select.value,localStorage,options);apply();$('removeLanguagePack').hidden=select.value==='el'||select.value==='en';status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
+  try{api.setActiveLanguage(select.value,localStorage,options);refresh();apply();$('removeLanguagePack').hidden=select.value==='el'||select.value==='en';status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
   catch(error){status.textContent=error.message}
  });
  $('installLanguagePack').addEventListener('click',()=>file.click());
@@ -257,8 +257,7 @@ async function initLanguagePackControls(){
    const parsed=JSON.parse(await chosen.text());
    const result=api.installPack(parsed,localStorage,options);
    status.textContent='Εγκαταστάθηκε: '+result.name+' ('+result.id+'). Επίλεξέ το από τη λίστα.';
-   refresh();select.value=result.id;
-   api.setActiveLanguage(result.id,localStorage,options);apply();$('removeLanguagePack').hidden=result.id==='en';
+   api.setActiveLanguage(result.id,localStorage,options);refresh();apply();$('removeLanguagePack').hidden=result.id==='en';
   }catch(error){status.textContent=error.message||'Το γλωσσικό πακέτο δεν ήταν έγκυρο.'}
   finally{file.value=''}
  });
