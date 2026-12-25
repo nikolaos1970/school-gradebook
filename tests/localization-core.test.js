@@ -99,3 +99,9 @@ test('every tagged static interface string has Greek fallback and English previe
     assert.ok(Object.hasOwn(validPack.messages, key), 'Missing English preview for ' + key);
   }
 });
+
+test('platform bundle preparation includes localization runtime and language catalogs', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../scripts/prepare-dist.mjs'), 'utf8');
+  assert.match(script, /'localization-core\.js'/);
+  assert.match(script, /cp\('locales', 'dist\/locales', \{ recursive: true \}\)/);
+});
