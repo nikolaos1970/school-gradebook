@@ -108,26 +108,48 @@ async function resetForgottenPin(){if(!isSetup)return;if(!confirm('Ξέχασε�
 async function changePin(e){e.preventDefault();error('pinError','');if(DEMO_MODE){error('pinError','Το PIN του demo είναι σταθερό και δεν μπορεί να αλλάξει.');return}const old=$('oldPin').value,np=$('newPin').value;if(np!==$('newPinConfirm').value){error('pinError','Τα νέα PIN δεν ταιριάζουν.');return}if(!/^\d{6,32}$/.test(np)){error('pinError','Το νέο PIN πρέπει να έχει 6–32 ψηφία.');return}let meta,oldKey;try{meta=await dbGet(META_KEY);oldKey=await deriveKey(old,unb64(meta.salt));await decryptObject(meta.check,oldKey)}catch{error('pinError','Το τρέχον PIN δεν είναι σωστό.');return}try{const salt=crypto.getRandomValues(new Uint8Array(16)),newKey=await deriveKey(np,salt),data=await encryptObject(state,newKey),check=await encryptObject({ok:'gradebook-v2'},newKey),newMeta={...meta,salt:b64(salt),check,mustChangePin:false};await dbPutMany([[META_KEY,newMeta],['data',data]]);cryptoKey=newKey;demoMustChangePin=false;markBackupNeeded();$('pinDialog').close();$('pinDialogClose').hidden=false;$('pinDialogCancel').hidden=false;$('pinForm').reset();toast('Το PIN άλλαξε επιτυχώς.')}catch(e){console.error(e);error('pinError','Δεν ήταν δυνατή η ασφαλής αποθήκευση της αλλαγής. Τα προηγούμενα στοιχεία σύνδεσης διατηρήθηκαν.')}}
 async function deleteAssessmentFromSelection(){const id=$('gradeFieldSelect').value;if(id){$('assessmentId').value=id;await deleteAssessment()}}
 function printGrades(){showView('grades');window.print()}
-function initLanguagePackControls(){
+async function initLanguagePackControls(){
  const api=window.GradebookLocalization,select=$('languageSelect'),file=$('languagePackFile'),status=$('languagePackStatus');
  if(!api||!select||!file)return;
  const options={compatibility:1};
- const refresh=()=>{
-  const active=api.getActiveLanguage(localStorage,options);
-  const installed=api.listInstalledPacks(localStorage,options);
-  select.innerHTML='<option value="el">Ελληνικά (προεπιλογή)</option>'+installed.map(p=>'<option value="'+p.id.replace(/[^a-zA-Z0-9-]/g,'')+'">'+String(p.name).replace(/[&<>"']/g,'')+'</option>').join('');
-  if(!installed.some(p=>p.id===active)&&active!=='el')api.setActiveLanguage('el',localStorage,options);
-  select.value=api.getActiveLanguage(localStorage,options);
-  const pack=select.value==='el'?null:api.getPack(select.value,localStorage,options);
-  api.applyTextMessages(document,{},pack);
+ const defaults={
+  "nav.overview":"Επισκόπηση","nav.students":"Μαθητές","nav.grades":"Βαθμολόγιο","nav.more":"Περισσότερα",
+  "nav.calendar":"Ημερολόγιο","nav.reports":"Αναφορές & δεδομένα","nav.help":"Βοήθεια & οδηγίες","nav.lock":"Κλείδωμα",
+  "menu.title":"Τι θέλεις να κάνεις;","menu.subtitle":"Επίλεξε μία από τις βασικές λειτουργίες.",
+  "menu.overview":"Επισκόπηση","menu.overview.help":"Σχολικό έτος και συνολική εικόνα",
+  "menu.students":"Μαθητές","menu.students.help":"Μητρώο και ατομικές καρτέλες",
+  "menu.grades":"Βαθμολόγιο","menu.grades.help":"Αξιολογήσεις και βαθμοί",
+  "menu.calendar":"Ημερολόγιο","menu.calendar.help":"Μαθήματα και υπενθυμίσεις",
+  "menu.reports":"Αναφορές & δεδομένα","menu.reports.help":"Στατιστικά, Excel και αντίγραφα",
+  "menu.help":"Βοήθεια & ρυθμίσεις","menu.help.help":"Οδηγίες και μέγεθος γραμμάτων",
+  "menu.lock":"Κλείδωμα εφαρμογής","top.local":"Τοπική εφαρμογή","top.new":"＋ Νέα καταχώριση",
+  "help.languages.eyebrow":"ΓΛΩΣΣΕΣ","help.languages.title":"Προαιρετικά γλωσσικά πακέτα",
+  "help.languages.description":"Εγκατάστησε ένα γλωσσικό πακέτο από αρχείο JSON ή επίλεξε μια γλώσσα που έχει ήδη εγκατασταθεί σε αυτή τη συσκευή. Τα πακέτα αποθηκεύονται τοπικά και δεν μεταβάλλουν μαθητολόγια ή βαθμούς.",
+  "help.languages.select":"Γλώσσα εφαρμογής","help.languages.greek":"Ελληνικά (προεπιλογή)",
+  "help.languages.english":"Αγγλικά (δοκιμαστική προεπισκόπηση)","help.languages.import":"Εγκατάσταση γλωσσικού πακέτου (.json)",
+  "help.languages.note":"Το αγγλικό πακέτο είναι προς το παρόν δοκιμαστικό και δεν μεταφράζει όλες τις οθόνες, αναφορές, διαλόγους ή εκτυπώσεις. Τα Ελληνικά παραμένουν η πλήρης προεπιλεγμένη γλώσσα.",
+  "help.languages.status":"Οι ρυθμίσεις γλώσσας αποθηκεύονται σε αυτή τη συσκευή."
  };
  const apply=()=>{
   const id=api.getActiveLanguage(localStorage,options);
   const pack=id==='el'?null:api.getPack(id,localStorage,options);
-  api.applyTextMessages(document,{},pack);
+  api.applyTextMessages(document,defaults,pack);
   document.documentElement.lang=id==='el'?'el':id;
  };
- try{refresh();apply()}catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση των γλωσσικών ρυθμίσεων.'}
+ const refresh=()=>{
+  const active=api.getActiveLanguage(localStorage,options);
+  const installed=api.listInstalledPacks(localStorage,options);
+  select.innerHTML='<option value="el">Ελληνικά (προεπιλογή)</option>'+installed.map(p=>'<option value="'+p.id+'">'+p.name.replace(/[&<>"']/g,'')+'</option>').join('');
+  select.value=installed.some(p=>p.id===active)||active==='el'?active:'el';
+ };
+ try{
+  if(!api.getPack('en',localStorage,options)){
+   const response=await fetch('./locales/en.json',{cache:'no-store'});
+   if(!response.ok)throw Error('Δεν ήταν δυνατή η φόρτωση του ενσωματωμένου αγγλικού πακέτου.');
+   api.installPack(await response.json(),localStorage,options);
+  }
+  refresh();apply();
+ }catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση των γλωσσικών ρυθμίσεων.'}
  select.addEventListener('change',()=>{
   try{api.setActiveLanguage(select.value,localStorage,options);apply();status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
   catch(error){status.textContent=error.message}
@@ -140,14 +162,12 @@ function initLanguagePackControls(){
    const parsed=JSON.parse(await chosen.text());
    const result=api.installPack(parsed,localStorage,options);
    status.textContent='Εγκαταστάθηκε: '+result.name+' ('+result.id+'). Επίλεξέ το από τη λίστα.';
-   refresh();
-   select.value=result.id;
+   refresh();select.value=result.id;
    api.setActiveLanguage(result.id,localStorage,options);apply();
   }catch(error){status.textContent=error.message||'Το γλωσσικό πακέτο δεν ήταν έγκυρο.'}
   finally{file.value=''}
  });
 }
-
 function bind(){initAndroidBackNavigation();initLanguagePackControls();initInstallPrompt();if(DEMO_MODE){$('editPin').hidden=true;$('lockNow').hidden=true;$('pinDialog').addEventListener('cancel',e=>{if(demoMustChangePin)e.preventDefault()})}
 $('mainNav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){showView(b.dataset.view);const more=$('mainNav').querySelector('.nav-more');if(more)more.classList.remove('is-open');$('mobileMore')?.setAttribute('aria-expanded','false')}});$('mobileMenuButton').addEventListener('click',openMobileMenu);$('closeMobileMenu').addEventListener('click',closeMobileMenu);$('mobileMenuOverlay').addEventListener('click',e=>{if(e.target===$('mobileMenuOverlay')){closeMobileMenu();return}const b=e.target.closest('[data-mobile-view]');if(b)showView(b.dataset.mobileView)});$('mobileMenuLock').addEventListener('click',()=>{closeMobileMenu();lock()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mobileMenuOverlay').hidden)closeMobileMenu()});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showView(b.dataset.goto));$('quickAdd').onclick=()=>openEvent();document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>({student:()=>openStudent(),assessment:openAssessment,event:()=>openEvent()}[b.dataset.action])());
 $('yearSelect').onchange=async e=>{state.activeYear=e.target.value;const{y}=activeObjects();state.activeClass=y?.classes[0]?.id||null;state.activeSubject=y?.classes[0]?.subjects[0]?.id||null;await save();renderAll()};$('classSelect').onchange=async e=>{state.activeClass=e.target.value;const{c}=activeObjects();state.activeSubject=c?.subjects[0]?.id||null;await save();renderAll()};$('subjectSelect').onchange=async e=>{state.activeSubject=e.target.value;await save();renderAll()};$('addYearQuick').onclick=addYear;$('addClassQuick').onclick=addClass;$('addSubjectQuick').onclick=addSubject;$('renameYearButton').onclick=renameYear;$('deleteYearButton').onclick=deleteYear;$('deleteClassButton').onclick=deleteClass;$('deleteSubjectButton').onclick=deleteSubject;$('renameClassButton').onclick=renameClass;$('renameClassForm').onsubmit=saveClassName;$('renameSubjectButton').onclick=renameSubject;$('renameSubjectForm').onsubmit=saveSubjectName;$('addYear').onclick=addYear;$('addClass').onclick=addClass;$('addSubject').onclick=addSubject;
