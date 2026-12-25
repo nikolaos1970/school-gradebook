@@ -367,3 +367,35 @@ test('appearance presets persist on the device', async ({ browser }) => {
   await expect(page.locator('#menuColor')).toHaveValue('#173b32');
   await context.close();
 });
+
+test('Android back returns to the previous view without ending the session', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await page.locator('#pinInput').fill('123456');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#mainNav [data-view="students"]').click();
+  await expect(page.locator('#view-students')).toHaveClass(/active/);
+  await page.goBack();
+  await expect(page.locator('#view-dashboard')).toHaveClass(/active/);
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#lockScreen')).toBeHidden();
+  await page.locator('#mainNav [data-view="help"]').click();
+  await expect(page.locator('#view-help h2').first()).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#view-dashboard')).toHaveClass(/active/);
+  await expect(page.locator('#lockScreen')).toBeHidden();
+});
+
+test('Android back closes an open dialog before navigating away', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await page.locator('#pinInput').fill('123456');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#mainNav [data-view="students"]').click();
+  await page.locator('#addStudent').click();
+  await expect(page.locator('#studentDialog')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#studentDialog')).toBeHidden();
+  await expect(page.locator('#view-students')).toHaveClass(/active/);
+  await expect(page.locator('#lockScreen')).toBeHidden();
+});
