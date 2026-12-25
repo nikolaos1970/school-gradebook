@@ -139,7 +139,7 @@ async function initLanguagePackControls(){
  const refresh=()=>{
   const active=api.getActiveLanguage(localStorage,options);
   const installed=api.listInstalledPacks(localStorage,options);
-  select.innerHTML='<option value="el">Ελληνικά (προεπιλογή)</option>'+installed.map(p=>'<option value="'+p.id+'">'+p.name.replace(/[&<>"']/g,'')+'</option>').join('');
+  select.innerHTML='<option value="el">'+(api.getActiveLanguage(localStorage,options)==='el'?'Ελληνικά (προεπιλογή)':'Greek (default)')+'</option>'+installed.map(p=>'<option value="'+p.id+'">'+p.name.replace(/[&<>"']/g,'')+'</option>').join('');
   select.value=installed.some(p=>p.id===active)||active==='el'?active:'el';
  };
  try{
