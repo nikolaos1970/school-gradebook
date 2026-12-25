@@ -120,7 +120,8 @@
     const messages = resolveMessages(defaults, pack);
     for (const element of rootElement.querySelectorAll('[data-i18n]')) {
       const key = element.getAttribute('data-i18n');
-      // Do not replace nested markup (icons, counters, or accessible labels).\n      if (element.children.length === 0 && Object.prototype.hasOwnProperty.call(messages, key)) element.textContent = messages[key];
+      // Do not replace nested markup (icons, counters, or accessible labels).
+      if (element.children.length === 0 && Object.prototype.hasOwnProperty.call(messages, key)) element.textContent = messages[key];
     }
   }
 
