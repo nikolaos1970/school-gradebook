@@ -94,6 +94,14 @@
     "reports.print": "▧ Print report / PDF",
     "reports.summary": "Class summary report",
     "reports.performance": "Student performance",
-    "reports.byAssessment": "Average by assessment"
+    "reports.byAssessment": "Average by assessment",
+    "lock.workspace": "PERSONAL WORKSPACE",
+    "lock.welcome": "Welcome",
+    "lock.pin": "PIN (6–32 digits)",
+    "lock.confirm": "Confirm PIN",
+    "lock.create": "Create PIN",
+    "lock.unlock": "Unlock",
+    "lock.reset": "Forgot PIN – reset application",
+    "lock.demoLink": "▶ Try the demo with sample data"
   }
 }
