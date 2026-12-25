@@ -330,7 +330,8 @@
     t: translate,
     setLocale,
     formatDate,
-    formatNumber
+    formatNumber,
+    applyDocument
   });
 
   root.SchoolGradebookI18n = api;
