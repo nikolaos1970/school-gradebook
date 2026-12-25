@@ -47,9 +47,9 @@ test('internationalization foundation is loaded and included in offline and desk
   const worker = fs.readFileSync('sw.js', 'utf8');
   const build = fs.readFileSync('scripts/prepare-dist.mjs', 'utf8');
   const app = fs.readFileSync('app.js', 'utf8');
-  assert.match(html, /i18n\\.js\\?v=/);
+  assert.match(html, /i18n\.js\?v=/);
   assert.ok(html.indexOf('i18n.js') < html.indexOf('app.js'));
-  assert.match(worker, /i18n\\.js/);
-  assert.match(build, /'i18n\\.js'/);
-  assert.match(app, /SchoolGradebookI18n\\.formatDate/);
+  assert.match(worker, /i18n\.js/);
+  assert.match(build, /'i18n\.js'/);
+  assert.match(app, /SchoolGradebookI18n\.formatDate/);
 });
