@@ -38,6 +38,12 @@
     "help.languages.english": "English (preview)",
     "help.languages.import": "Install language pack (.json)",
     "help.languages.note": "The English pack is currently a preview and does not translate every screen, report, dialog or printed document. Greek remains available as the complete default language.",
-    "help.languages.status": "Language settings are stored on this device."
+    "help.languages.status": "Language settings are stored on this device.",
+    "page.dashboard": "Overview",
+    "page.students": "Student register",
+    "page.grades": "Gradebook",
+    "page.calendar": "Teacher calendar",
+    "page.reports": "Reports & data",
+    "page.help": "Help"
   }
 }
