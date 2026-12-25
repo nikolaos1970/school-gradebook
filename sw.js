@@ -1,8 +1,8 @@
 'use strict';
-const CACHE='school-gradebook-v2.8.0';
+const CACHE='school-gradebook-v2.8.1';
 const CORE_ASSETS=[
-  './','./index.html','./styles.css?v=2.8.0',
-  './gradebook-core.js?v=2.8.0','./app.js?v=2.8.0',
+  './','./index.html','./styles.css?v=2.8.1',
+  './gradebook-core.js?v=2.8.1','./app.js?v=2.8.1',
   './manifest.webmanifest','./favicon.svg','./brand-symbol.svg','./version.json'
 ];
 const OPTIONAL_ASSETS=['./icon-192.png','./icon-512.png'];
@@ -10,7 +10,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(CORE_ASSETS);
   for(const asset of OPTIONAL_ASSETS){try{const response=await fetch(asset,{cache:'reload'});if(response.ok)await cache.put(asset,response)}catch(_){}}
-  await self.skipWaiting();
+  
 })()));
 self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
