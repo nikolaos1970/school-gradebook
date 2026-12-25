@@ -48,3 +48,14 @@ test('all dynamic translation keys used by the app exist in Greek and English ca
     assert.equal(i18n.hasKey(key, 'en'), true, 'missing English key: ' + key);
   }
 });
+
+test('all marked static HTML translation keys exist in Greek and English catalogs', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const keys = [...new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(match => match[1]))];
+  assert.ok(keys.length >= 25, 'expected lock screen, navigation and dashboard copy to be marked');
+  for (const key of keys) {
+    assert.equal(i18n.hasKey(key, 'el'), true, 'missing Greek key: ' + key);
+    assert.equal(i18n.hasKey(key, 'en'), true, 'missing English key: ' + key);
+  }
+});
