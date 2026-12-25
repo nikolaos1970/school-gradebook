@@ -443,6 +443,7 @@ test('language settings install the English preview and switch back to Greek wit
   await page.locator('.mobile-menu-tile[data-mobile-view="help"]').click();
   await expect(page.locator('#languageSelect')).toBeVisible();
   await expect(page.locator('#languageSelect')).toHaveValue('el');
+  await expect(page.locator('#languageSelect option[value="en"]')).toHaveCount(1);
   await page.locator('#languageSelect').selectOption('en');
   await expect(page.locator('#mainNav [data-view="dashboard"] [data-i18n="nav.overview"]')).toHaveText('Overview');
   await expect(page.locator('#languagePackStatus')).toContainText('παραμένουν στα Ελληνικά');
