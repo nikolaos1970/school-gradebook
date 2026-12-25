@@ -380,7 +380,7 @@ test('Android back returns to the previous view without ending the session', asy
   await expect(page.locator('#app')).toBeVisible();
   await expect(page.locator('#lockScreen')).toBeHidden();
   await page.locator('#mainNav [data-view="help"]').click();
-  await page.locator('#view-help').locator('h2').waitFor();
+  await expect(page.locator('#view-help h2').first()).toBeVisible();
   await page.goBack();
   await expect(page.locator('#view-dashboard')).toHaveClass(/active/);
   await expect(page.locator('#lockScreen')).toBeHidden();
