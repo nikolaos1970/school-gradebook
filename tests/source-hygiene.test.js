@@ -30,6 +30,7 @@ test('appearance controls and category-specific chart colors are present', () =>
   assert.match(html, /id="chartOralColor"/);
   assert.match(html, /id="chartExamColor"/);
   assert.match(html, /id="chartTestColor"/);
+  assert.match(html, /id="chartStudentAverageColor"/);
   assert.match(app, /function chartColorForField/);
   assert.match(app, /function initAppearanceControls/);
 });
