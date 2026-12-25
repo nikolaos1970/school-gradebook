@@ -1,0 +1,14 @@
+{
+  "id": "en",
+  "name": "English",
+  "version": 1,
+  "appCompatibility": 1,
+  "direction": "ltr",
+  "messages": {
+    "app.name": "School Gradebook",
+    "lock.welcome": "Welcome",
+    "lock.unlock": "Unlock",
+    "lock.createPin": "Create PIN",
+    "help.title": "Help & instructions"
+  }
+}
