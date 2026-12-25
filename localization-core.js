@@ -44,6 +44,77 @@
     return resolved;
   }
 
+  const STORAGE_PREFIX = 'sgb-language-pack-v1:';
+  const ACTIVE_LANGUAGE_KEY = 'sgb-active-language-v1';
+
+  function storageOrThrow(storage) {
+    if (!storage || typeof storage.getItem !== 'function' ||
+        typeof storage.setItem !== 'function' || typeof storage.removeItem !== 'function') {
+      throw new TypeError('Δεν είναι διαθέσιμη η τοπική αποθήκευση γλωσσικών πακέτων.');
+    }
+    return storage;
+  }
+
+  function installPack(pack, storage, options = {}) {
+    storageOrThrow(storage);
+    const result = validatePack(pack, options);
+    if (!result.valid) throw new Error('Το γλωσσικό πακέτο απορρίφθηκε: ' + result.errors.join(' '));
+    const safePack = JSON.parse(JSON.stringify(pack));
+    storage.setItem(STORAGE_PREFIX + safePack.id, JSON.stringify(safePack));
+    return { id: safePack.id, name: safePack.name, version: safePack.version, bytes: result.bytes };
+  }
+
+  function getPack(id, storage, options = {}) {
+    storageOrThrow(storage);
+    if (typeof id !== 'string' || !ID_PATTERN.test(id)) return null;
+    const raw = storage.getItem(STORAGE_PREFIX + id);
+    if (!raw) return null;
+    let pack;
+    try { pack = JSON.parse(raw); } catch (_) { return null; }
+    const result = validatePack(pack, options);
+    return result.valid && pack.id === id ? pack : null;
+  }
+
+  function listInstalledPacks(storage, options = {}) {
+    storageOrThrow(storage);
+    const packs = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (!key || !key.startsWith(STORAGE_PREFIX)) continue;
+      const id = key.slice(STORAGE_PREFIX.length);
+      const pack = getPack(id, storage, options);
+      if (pack) packs.push({ id: pack.id, name: pack.name, version: pack.version });
+    }
+    return packs.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function setActiveLanguage(id, storage, options = {}) {
+    storageOrThrow(storage);
+    if (id === 'el') {
+      storage.setItem(ACTIVE_LANGUAGE_KEY, 'el');
+      return 'el';
+    }
+    if (!getPack(id, storage, options)) throw new Error('Το επιλεγμένο γλωσσικό πακέτο δεν είναι εγκατεστημένο ή έγκυρο.');
+    storage.setItem(ACTIVE_LANGUAGE_KEY, id);
+    return id;
+  }
+
+  function getActiveLanguage(storage, options = {}) {
+    storageOrThrow(storage);
+    const id = storage.getItem(ACTIVE_LANGUAGE_KEY) || 'el';
+    if (id === 'el' || getPack(id, storage, options)) return id;
+    storage.setItem(ACTIVE_LANGUAGE_KEY, 'el');
+    return 'el';
+  }
+
+  function removePack(id, storage) {
+    storageOrThrow(storage);
+    if (typeof id !== 'string' || !ID_PATTERN.test(id) || id === 'el') return false;
+    storage.removeItem(STORAGE_PREFIX + id);
+    if (storage.getItem(ACTIVE_LANGUAGE_KEY) === id) storage.setItem(ACTIVE_LANGUAGE_KEY, 'el');
+    return true;
+  }
+
   function applyTextMessages(rootElement, defaults, pack) {
     if (!rootElement || typeof rootElement.querySelectorAll !== 'function') return;
     const messages = resolveMessages(defaults, pack);
@@ -53,7 +124,7 @@
     }
   }
 
-  const api = Object.freeze({ validatePack, resolveMessages, applyTextMessages });
+  const api = Object.freeze({ validatePack, resolveMessages, applyTextMessages, installPack, getPack, listInstalledPacks, setActiveLanguage, getActiveLanguage, removePack });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GradebookLocalization = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
