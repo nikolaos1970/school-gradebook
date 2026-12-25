@@ -48,7 +48,7 @@ test('installs, lists, activates and removes a language pack locally', () => {
   const storage = memoryStorage();
   const installed = installPack(validPack, storage, { supportedKeys: Object.keys(validPack.messages) });
   assert.equal(installed.id, 'en');
-  assert.equal(getPack('en', storage).name, 'English');
+  assert.equal(getPack('en', storage).name, 'English (preview)');
   assert.deepEqual(listInstalledPacks(storage).map(pack => pack.id), ['en']);
   assert.equal(setActiveLanguage('en', storage), 'en');
   assert.equal(getActiveLanguage(storage), 'en');
