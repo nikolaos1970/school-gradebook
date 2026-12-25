@@ -88,6 +88,7 @@ test('every tagged static interface string has Greek fallback and English previe
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   const app = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
   const taggedKeys = [...new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(match => match[1]))];
+  assert.doesNotMatch(html, /data-i18n="[^"]+">\s*\/(?:p|h[1-6]|button|th|label)>/i);
   const defaultsStart = app.indexOf('const defaults={');
   const defaultsEnd = app.indexOf('\n };', defaultsStart);
   assert.notEqual(defaultsStart, -1);
