@@ -9,3 +9,27 @@ test('production assets contain no assistant branding or tracking parameters', (
     assert.doesNotMatch(source, /chatgpt|openai|utm_source/i, file);
   }
 });
+
+test('application version metadata and service-worker cache stay in sync', () => {
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  const version = JSON.parse(fs.readFileSync('version.json', 'utf8'));
+  const app = fs.readFileSync('app.js', 'utf8');
+  const html = fs.readFileSync('index.html', 'utf8');
+  const worker = fs.readFileSync('sw.js', 'utf8');
+  assert.equal(version.version, pkg.version);
+  assert.ok(app.includes("APP_VERSION='" + pkg.version + "'"));
+  assert.ok(html.includes('styles.css?v=' + pkg.version));
+  assert.ok(html.includes('app.js?v=' + pkg.version));
+  assert.ok(worker.includes('school-gradebook-v' + pkg.version));
+});
+test('appearance controls and category-specific chart colors are present', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const app = fs.readFileSync('app.js', 'utf8');
+  assert.match(html, /id="appearancePreset"/);
+  assert.match(html, /id="menuColor"/);
+  assert.match(html, /id="chartOralColor"/);
+  assert.match(html, /id="chartExamColor"/);
+  assert.match(html, /id="chartTestColor"/);
+  assert.match(app, /function chartColorForField/);
+  assert.match(app, /function initAppearanceControls/);
+});
