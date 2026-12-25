@@ -399,3 +399,37 @@ test('Android back closes an open dialog before navigating away', async ({ page 
   await expect(page.locator('#view-students')).toHaveClass(/active/);
   await expect(page.locator('#lockScreen')).toBeHidden();
 });
+
+test('mobile menu settings: repeated Android back keeps the authenticated app open', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/?demo=1');
+  await page.locator('#pinInput').fill('123456');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+
+  await page.locator('#mobileMenuButton').click();
+  await page.locator('.mobile-menu-tile[data-mobile-view="help"]').click();
+  await expect(page.locator('#view-help')).toHaveClass(/active/);
+  await page.locator('#fontScale').selectOption('large');
+  await expect(page.locator('#fontScale')).toHaveValue('large');
+
+  await page.goBack();
+  await expect(page.locator('#view-dashboard')).toHaveClass(/active/);
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#lockScreen')).toBeHidden();
+
+  // Exhaust the original document entry as well: the app must install a fresh
+  // in-app history guard rather than allowing Android Back to leave the app.
+  await page.goBack();
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#lockScreen')).toBeHidden();
+  await expect(page.locator('#pinInput')).toBeEmpty();
+  await expect(page).toHaveURL(/demo=1/);
+
+  await page.locator('#mobileMenuButton').click();
+  await page.locator('.mobile-menu-tile[data-mobile-view="students"]').click();
+  await expect(page.locator('#view-students')).toHaveClass(/active/);
+  await expect(page.locator('#lockScreen')).toBeHidden();
+  await context.close();
+});
