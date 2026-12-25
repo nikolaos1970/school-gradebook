@@ -367,3 +367,17 @@ test('appearance presets persist on the device', async ({ browser }) => {
   await expect(page.locator('#menuColor')).toHaveValue('#173b32');
   await context.close();
 });
+
+
+test('internationalization foundation keeps the Greek interface stable in browsers', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'el-GR');
+  await expect(page.locator('[data-i18n="nav.workspace"]')).toHaveText('ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ');
+  await expect(page.locator('#studentSearch')).toHaveAttribute('placeholder', '⌕  Αναζήτηση ονόματος ή Α.Μ.');
+  await page.locator('#pinInput').fill('123456');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#mainNav [data-view="students"]').click();
+  await expect(page.locator('#view-students h2[data-i18n="students.sectionTitle"]')).toHaveText('Μητρώο μαθητών');
+  await expect(page.locator('#studentSearch')).toBeVisible();
+});
