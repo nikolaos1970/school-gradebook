@@ -41,7 +41,7 @@ test('unsupported locale values safely resolve to Greek', () => {
 test('all dynamic translation keys used by the app exist in Greek and English catalogs', () => {
   const fs = require('node:fs');
   const app = fs.readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
-  const keys = [...new Set([...app.matchAll(/\\btr\\('([^']+)'/g)].map(match => match[1]))];
+  const keys = [...new Set([...app.matchAll(/\btr\('([^']+)'/g)].map(match => match[1]))];
   assert.ok(keys.length >= 30, 'expected the main application views to use translation keys');
   for (const key of keys) {
     assert.equal(i18n.hasKey(key, 'el'), true, 'missing Greek key: ' + key);
