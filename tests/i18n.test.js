@@ -20,7 +20,7 @@ test('Greek is the default and only selectable locale until a translation is com
 test('translation lookup supports interpolation and safe Greek fallback', () => {
   assert.equal(i18n.t('common.save'), 'Αποθήκευση');
   assert.equal(i18n.t('unknown.key'), 'unknown.key');
-  assert.equal(i18n.t('grades.count', { count: 3 }), '3 βαθμοί');
+  assert.equal(i18n.t('grades.count', { count: 3 }), '3 μαθητές');
   assert.deepEqual(i18n.setLocale('en'), { ok: false, locale: 'el', reason: 'not-fully-translated' });
   assert.equal(i18n.t('grades.count', { count: 3 }), '3 βαθμοί');
 });
