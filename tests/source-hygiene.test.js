@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const files = ['index.html', 'app.js', 'gradebook-core.js', 'styles.css', 'sw.js', 'manifest.webmanifest'];
+const files = ['index.html', 'app.js', 'gradebook-core.js', 'i18n.js', 'styles.css', 'sw.js', 'manifest.webmanifest'];
 test('production assets contain no assistant branding or tracking parameters', () => {
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');
@@ -40,4 +40,16 @@ test('service worker waits for the user before activating an update', () => {
   const installHandler = worker.split("self.addEventListener('message'")[0];
   assert.ok(!installHandler.includes('skipWaiting'));
   assert.ok(worker.includes("event.data.type==='SKIP_WAITING')self.skipWaiting()"));
+});
+
+test('internationalization foundation is loaded and included in offline and desktop bundles', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const worker = fs.readFileSync('sw.js', 'utf8');
+  const build = fs.readFileSync('scripts/prepare-dist.mjs', 'utf8');
+  const app = fs.readFileSync('app.js', 'utf8');
+  assert.match(html, /i18n\\.js\\?v=/);
+  assert.ok(html.indexOf('i18n.js') < html.indexOf('app.js'));
+  assert.match(worker, /i18n\\.js/);
+  assert.match(build, /'i18n\\.js'/);
+  assert.match(app, /SchoolGradebookI18n\\.formatDate/);
 });
