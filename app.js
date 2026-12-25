@@ -135,6 +135,7 @@ async function initLanguagePackControls(){
   const pack=id==='el'?null:api.getPack(id,localStorage,options);
   api.applyTextMessages(document,defaults,pack);
   document.documentElement.lang=id==='el'?'el':id;
+  document.documentElement.dir=pack?.direction||'ltr';
   if(typeof currentView==='string'&&viewInfo[currentView])showView(currentView,false);
  };
  const refresh=()=>{
@@ -142,6 +143,7 @@ async function initLanguagePackControls(){
   const installed=api.listInstalledPacks(localStorage,options);
   select.innerHTML='<option value="el">'+(api.getActiveLanguage(localStorage,options)==='el'?'Ελληνικά (προεπιλογή)':'Greek (default)')+'</option>'+installed.map(p=>'<option value="'+p.id+'">'+p.name.replace(/[&<>"']/g,'')+'</option>').join('');
   select.value=installed.some(p=>p.id===active)||active==='el'?active:'el';
+  $('removeLanguagePack').hidden=select.value==='el'||select.value==='en';
  };
  try{
   if(!api.getPack('en',localStorage,options)){
@@ -152,10 +154,16 @@ async function initLanguagePackControls(){
   refresh();apply();
  }catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση των γλωσσικών ρυθμίσεων.'}
  select.addEventListener('change',()=>{
-  try{api.setActiveLanguage(select.value,localStorage,options);apply();status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
+  try{api.setActiveLanguage(select.value,localStorage,options);apply();$('removeLanguagePack').hidden=select.value==='el'||select.value==='en';status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
   catch(error){status.textContent=error.message}
  });
  $('installLanguagePack').addEventListener('click',()=>file.click());
+ $('removeLanguagePack').addEventListener('click',()=>{
+  const id=select.value;if(id==='el'||id==='en')return;
+  if(!confirm('Να αφαιρεθεί το γλωσσικό πακέτο '+id+';'))return;
+  try{api.removePack(id,localStorage);refresh();apply();status.textContent='Το γλωσσικό πακέτο αφαιρέθηκε. Η εφαρμογή επέστρεψε στα Ελληνικά.'}
+  catch(error){status.textContent=error.message}
+ });
  file.addEventListener('change',async()=>{
   const chosen=file.files&&file.files[0];if(!chosen)return;
   try{
@@ -164,7 +172,7 @@ async function initLanguagePackControls(){
    const result=api.installPack(parsed,localStorage,options);
    status.textContent='Εγκαταστάθηκε: '+result.name+' ('+result.id+'). Επίλεξέ το από τη λίστα.';
    refresh();select.value=result.id;
-   api.setActiveLanguage(result.id,localStorage,options);apply();
+   api.setActiveLanguage(result.id,localStorage,options);apply();$('removeLanguagePack').hidden=result.id==='en';
   }catch(error){status.textContent=error.message||'Το γλωσσικό πακέτο δεν ήταν έγκυρο.'}
   finally{file.value=''}
  });
