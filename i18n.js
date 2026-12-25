@@ -266,6 +266,24 @@
     );
   }
 
+  function applyDocument() {
+    if (!root.document) return;
+    if (root.document.documentElement) root.document.documentElement.lang = LOCALE_TAGS[currentLocale];
+    root.document.querySelectorAll('[data-i18n]').forEach(element => {
+      element.textContent = translate(element.getAttribute('data-i18n'));
+    });
+    const attributes = [
+      ['data-i18n-placeholder', 'placeholder'],
+      ['data-i18n-aria-label', 'aria-label'],
+      ['data-i18n-title', 'title']
+    ];
+    attributes.forEach(([source, target]) => {
+      root.document.querySelectorAll('[' + source + ']').forEach(element => {
+        element.setAttribute(target, translate(element.getAttribute(source)));
+      });
+    });
+  }
+
   function setLocale(locale) {
     const selected = normalizeLocale(locale);
     if (!selected || !AVAILABLE_LOCALES.includes(selected)) {
@@ -278,9 +296,7 @@
     } catch (_) {
       // The application remains usable when browser storage is unavailable.
     }
-    if (root.document && root.document.documentElement) {
-      root.document.documentElement.lang = LOCALE_TAGS[selected];
-    }
+    applyDocument();
     if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
       root.dispatchEvent(new root.CustomEvent('gradebook:localechange', { detail: { locale: selected } }));
     }
@@ -318,7 +334,5 @@
   });
 
   root.SchoolGradebookI18n = api;
-  if (root.document && root.document.documentElement) {
-    root.document.documentElement.lang = LOCALE_TAGS[currentLocale];
-  }
+  applyDocument();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
