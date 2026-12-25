@@ -1,6 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { validatePack, resolveMessages, installPack, getPack, listInstalledPacks, setActiveLanguage, getActiveLanguage, removePack, applyTextMessages } = require('../localization-core.js');
 const validPack = require('../locales/en.json');
 
@@ -80,4 +82,20 @@ test('text translation does not destroy nested icons or markup', () => {
   });
   assert.equal(leaf.textContent, 'Save');
   assert.equal(nested.textContent, '＋ Νέα καταχώριση');
+});
+
+test('every tagged static interface string has Greek fallback and English preview text', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
+  const taggedKeys = [...new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(match => match[1]))];
+  const defaultsStart = app.indexOf('const defaults={');
+  const defaultsEnd = app.indexOf('\n };', defaultsStart);
+  assert.notEqual(defaultsStart, -1);
+  assert.notEqual(defaultsEnd, -1);
+  const defaultsBlock = app.slice(defaultsStart, defaultsEnd);
+  const greekKeys = new Set([...defaultsBlock.matchAll(/"([^"]+)":/g)].map(match => match[1]));
+  for (const key of taggedKeys) {
+    assert.ok(greekKeys.has(key), 'Missing Greek fallback for ' + key);
+    assert.ok(Object.hasOwn(validPack.messages, key), 'Missing English preview for ' + key);
+  }
 });
