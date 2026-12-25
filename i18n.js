@@ -95,7 +95,7 @@
     const selected = normalizeLocale(locale || currentLocale);
     const message = (CATALOGS[selected] && CATALOGS[selected][key]) || CATALOGS.el[key] || key;
     if (!params || typeof params !== 'object') return message;
-    return message.replace(/\\{([a-zA-Z0-9_]+)\\}/g, (match, name) =>
+    return message.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
       Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match
     );
   }
