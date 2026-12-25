@@ -13,4 +13,6 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: node --check app.js && node --check gradebook-core.js && node --check localization-core.js
+      - run: node --check app.js && node --check gradebook-core.js && node --check localization-core.js && node --check scripts/prepare-dist.mjs
+      - run: npm run build:web
+      - run: test -f dist/localization-core.js && test -f dist/locales/en.json
