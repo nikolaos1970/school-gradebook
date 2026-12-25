@@ -5,6 +5,7 @@ const files = [
   'index.html',
   'styles.css',
   'gradebook-core.js',
+  'i18n.js',
   'app.js',
   'manifest.webmanifest',
   'favicon.svg',
