@@ -41,3 +41,14 @@ test('service worker waits for the user before activating an update', () => {
   assert.ok(!installHandler.includes('skipWaiting'));
   assert.ok(worker.includes("event.data.type==='SKIP_WAITING')self.skipWaiting()"));
 });
+
+
+test('production application remains Greek-only without localization runtime or language packs', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const app = fs.readFileSync('app.js', 'utf8');
+  const worker = fs.readFileSync('sw.js', 'utf8');
+  assert.match(html, /<html lang="el"/);
+  assert.doesNotMatch(html, /languageSelect|languagePack|localization-core|locales\//i);
+  assert.doesNotMatch(app, /GradebookLocalization|selectedLanguageId|languagePack|localization-core/i);
+  assert.doesNotMatch(worker, /localization-core|locales\//i);
+});

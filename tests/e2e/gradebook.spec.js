@@ -433,3 +433,13 @@ test('mobile menu settings: repeated Android back keeps the authenticated app op
   await expect(page.locator('#lockScreen')).toBeHidden();
   await context.close();
 });
+
+
+test('the application remains Greek-only and does not expose language-pack controls', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'el');
+  await expect(page.locator('#languageSelect')).toHaveCount(0);
+  await expect(page.locator('script[src*="localization-core"]')).toHaveCount(0);
+  await expect(page.locator('script[src*="locales/"]')).toHaveCount(0);
+  await expect(page.locator('#lockTitle')).toContainText('δοκιμαστικό');
+});
