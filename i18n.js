@@ -155,7 +155,20 @@
       'calendar.schedule': 'ΠΡΟΓΡΑΜΜΑ',
       'calendar.selectedDay': 'Επιλεγμένη ημέρα',
       'reports.sectionTitle': 'Αναφορές & δεδομένα',
-      'reports.description': 'Εξαγωγή, αντίγραφα ασφαλείας και ρυθμίσεις εφαρμογής'
+      'reports.description': 'Εξαγωγή, αντίγραφα ασφαλείας και ρυθμίσεις εφαρμογής',
+      'install.appButton': 'Εγκατάσταση εφαρμογής',
+      'install.retry': 'Δοκίμασε ξανά την εγκατάσταση',
+      'install.started': 'Η εγκατάσταση ξεκίνησε.',
+      'update.ready': 'Υπάρχει έτοιμη ενημέρωση. Μπορείς να την εγκαταστήσεις τώρα ή να συνεχίσεις αργότερα.',
+      'update.checking': 'Έλεγχος για νέα έκδοση…',
+      'update.communicationFailed': 'Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή ενημερώσεων.',
+      'update.available': 'Διατίθεται η έκδοση {version}. Η εγκατάσταση παραμένει δική σου επιλογή.',
+      'update.latest': 'Χρησιμοποιείς την τελευταία έκδοση ({version}).',
+      'update.none': 'Δεν υπάρχει νεότερη έκδοση. ({version})',
+      'update.helpAvailable': 'Διατίθεται η έκδοση {version}. Άνοιξε τη Βοήθεια για να επιλέξεις αν θα την εγκαταστήσεις.',
+      'update.failed': 'Ο έλεγχος ενημερώσεων απέτυχε.',
+      'update.noReady': 'Δεν υπάρχει έτοιμη ενημέρωση. Κάνε νέο έλεγχο.',
+      'update.installing': 'Η ενημέρωση εγκαθίσταται…'
     }),
     en: Object.freeze({
       'app.name': 'School Gradebook',
@@ -304,7 +317,20 @@
       'calendar.schedule': 'SCHEDULE',
       'calendar.selectedDay': 'Selected day',
       'reports.sectionTitle': 'Reports & data',
-      'reports.description': 'Exports, backups and application settings'
+      'reports.description': 'Exports, backups and application settings',
+      'install.appButton': 'Install application',
+      'install.retry': 'Try installing again',
+      'install.started': 'Installation has started.',
+      'update.ready': 'An update is ready. You can install it now or continue later.',
+      'update.checking': 'Checking for updates…',
+      'update.communicationFailed': 'Could not contact the update server.',
+      'update.available': 'Version {version} is available. Installing it remains your choice.',
+      'update.latest': 'You are using the latest version ({version}).',
+      'update.none': 'There is no newer version. ({version})',
+      'update.helpAvailable': 'Version {version} is available. Open Help to choose whether to install it.',
+      'update.failed': 'The update check failed.',
+      'update.noReady': 'No update is ready. Check again.',
+      'update.installing': 'Installing the update…'
     })
   });
 
