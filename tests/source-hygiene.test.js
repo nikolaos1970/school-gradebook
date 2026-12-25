@@ -34,3 +34,10 @@ test('appearance controls and category-specific chart colors are present', () =>
   assert.match(app, /function chartColorForField/);
   assert.match(app, /function initAppearanceControls/);
 });
+
+test('service worker waits for the user before activating an update', () => {
+  const worker = fs.readFileSync('sw.js', 'utf8');
+  const installHandler = worker.split("self.addEventListener('message'")[0];
+  assert.ok(!installHandler.includes('skipWaiting'));
+  assert.ok(worker.includes("event.data.type==='SKIP_WAITING')self.skipWaiting()"));
+});
