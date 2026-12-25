@@ -238,6 +238,7 @@
     defaultLocale: DEFAULT_LOCALE,
     availableLocales: AVAILABLE_LOCALES,
     catalogLocales: Object.freeze(Object.keys(CATALOGS)),
+    hasKey: (key, locale) => !!(CATALOGS[normalizeLocale(locale)] && Object.prototype.hasOwnProperty.call(CATALOGS[normalizeLocale(locale)], key)),
     localeTags: LOCALE_TAGS,
     storageKey: STORAGE_KEY,
     getLocale: () => currentLocale,
