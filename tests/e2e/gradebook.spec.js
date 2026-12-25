@@ -342,3 +342,28 @@ test('CSV and XLSX exchange files can be exported and imported as roster data', 
     await context.close();
   }
 });
+
+test('appearance presets persist on the device', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/?demo=1');
+  await page.locator('#pinInput').fill('123456');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#mobileMenuButton').click();
+  await page.locator('[data-mobile-view="help"]').click();
+  await expect(page.locator('#view-help')).toHaveClass(/active/);
+  await page.locator('#appearancePreset').selectOption('forest');
+  await expect(page.locator('#menuColor')).toHaveValue('#173b32');
+  await expect(page.locator('#chartOralColor')).toHaveValue('#239b83');
+  await expect(page.locator('#chartStudentAverageColor')).toHaveValue('#315b55');
+  await page.reload();
+  await page.locator('#pinInput').fill('123456');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#mobileMenuButton').click();
+  await page.locator('[data-mobile-view="help"]').click();
+  await expect(page.locator('#appearancePreset')).toHaveValue('forest');
+  await expect(page.locator('#menuColor')).toHaveValue('#173b32');
+  await context.close();
+});
