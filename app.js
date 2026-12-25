@@ -230,14 +230,15 @@ async function initLanguagePackControls(){
   select.value=installed.some(p=>p.id===active)||active==='el'?active:'el';
   $('removeLanguagePack').hidden=select.value==='el'||select.value==='en';
  };
+ try{refresh();apply()}catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση των γλωσσικών ρυθμίσεων.'}
  try{
   if(!api.getPack('en',localStorage,options)){
    const response=await fetch('./locales/en.json',{cache:'no-store'});
    if(!response.ok)throw Error('Δεν ήταν δυνατή η φόρτωση του ενσωματωμένου αγγλικού πακέτου.');
    api.installPack(await response.json(),localStorage,options);
+   refresh();apply();
   }
-  refresh();apply();
- }catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση των γλωσσικών ρυθμίσεων.'}
+ }catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση του ενσωματωμένου αγγλικού πακέτου.'}
  select.addEventListener('change',()=>{
   try{api.setActiveLanguage(select.value,localStorage,options);apply();$('removeLanguagePack').hidden=select.value==='el'||select.value==='en';status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
   catch(error){status.textContent=error.message}
