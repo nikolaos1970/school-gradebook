@@ -381,3 +381,21 @@ test('internationalization foundation keeps the Greek interface stable in browse
   await expect(page.locator('#view-students h2[data-i18n="students.sectionTitle"]')).toHaveText('Μητρώο μαθητών');
   await expect(page.locator('#studentSearch')).toBeVisible();
 });
+
+test('Android-style browser back navigates between app views without locking the session', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await page.locator('#pinInput').fill('123456');
+  await page.locator('#lockSubmit').click();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#mainNav [data-view="students"]').click();
+  await expect(page.locator('#view-students')).toHaveClass(/active/);
+  await page.goBack();
+  await expect(page.locator('#view-dashboard')).toHaveClass(/active/);
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#lockScreen')).toBeHidden();
+  await page.locator('#mainNav [data-view="help"]').click();
+  await expect(page.locator('#view-help')).toHaveClass(/active/);
+  await page.goBack();
+  await expect(page.locator('#view-dashboard')).toHaveClass(/active/);
+  await expect(page.locator('#lockScreen')).toBeHidden();
+});
