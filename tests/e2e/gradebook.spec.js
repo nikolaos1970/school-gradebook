@@ -446,6 +446,8 @@ test('language settings install the English preview and switch back to Greek wit
   await expect(page.locator('#languageSelect option[value="en"]')).toHaveCount(1);
   await page.locator('#languageSelect').selectOption('en');
   await expect(page.locator('#mainNav [data-view="dashboard"] [data-i18n="nav.overview"]')).toHaveText('Overview');
+  await expect(page.locator('#pageTitle')).toHaveText('Help');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('#languagePackStatus')).toContainText('παραμένουν στα Ελληνικά');
   await page.locator('#languageSelect').selectOption('el');
   await expect(page.locator('#mainNav [data-view="dashboard"] [data-i18n="nav.overview"]')).toHaveText('Επισκόπηση');
