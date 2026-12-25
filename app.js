@@ -107,7 +107,48 @@ async function importExcel(file){try{let rows;if(file.name.toLowerCase().endsWit
 async function resetForgottenPin(){if(!isSetup)return;if(!confirm('Ξέχασες το PIN; Μπορείς να ορίσεις νέο μόνο διαγράφοντας όλα τα τοπικά δεδομένα της εφαρμογής. Η ενέργεια είναι οριστική. Συνέχεια;'))return;const word=prompt('Για επιβεβαίωση, πληκτρολόγησε ΔΙΑΓΡΑΦΗ:');if(word!=='ΔΙΑΓΡΑΦΗ')return;try{if(db)db.close();const request=indexedDB.deleteDatabase(DB_NAME);request.onsuccess=()=>location.reload();request.onerror=()=>alert('Δεν ήταν δυνατή η διαγραφή. Κλείσε άλλες καρτέλες της εφαρμογής και δοκίμασε ξανά.');request.onblocked=()=>alert('Η βάση χρησιμοποιείται από άλλη καρτέλα. Κλείσε όλες τις καρτέλες της εφαρμογής και δοκίμασε ξανά.')}catch(e){alert('Αποτυχία επαναφοράς: '+e.message)}}
 async function changePin(e){e.preventDefault();error('pinError','');if(DEMO_MODE){error('pinError','Το PIN του demo είναι σταθερό και δεν μπορεί να αλλάξει.');return}const old=$('oldPin').value,np=$('newPin').value;if(np!==$('newPinConfirm').value){error('pinError','Τα νέα PIN δεν ταιριάζουν.');return}if(!/^\d{6,32}$/.test(np)){error('pinError','Το νέο PIN πρέπει να έχει 6–32 ψηφία.');return}let meta,oldKey;try{meta=await dbGet(META_KEY);oldKey=await deriveKey(old,unb64(meta.salt));await decryptObject(meta.check,oldKey)}catch{error('pinError','Το τρέχον PIN δεν είναι σωστό.');return}try{const salt=crypto.getRandomValues(new Uint8Array(16)),newKey=await deriveKey(np,salt),data=await encryptObject(state,newKey),check=await encryptObject({ok:'gradebook-v2'},newKey),newMeta={...meta,salt:b64(salt),check,mustChangePin:false};await dbPutMany([[META_KEY,newMeta],['data',data]]);cryptoKey=newKey;demoMustChangePin=false;markBackupNeeded();$('pinDialog').close();$('pinDialogClose').hidden=false;$('pinDialogCancel').hidden=false;$('pinForm').reset();toast('Το PIN άλλαξε επιτυχώς.')}catch(e){console.error(e);error('pinError','Δεν ήταν δυνατή η ασφαλής αποθήκευση της αλλαγής. Τα προηγούμενα στοιχεία σύνδεσης διατηρήθηκαν.')}}
 async function deleteAssessmentFromSelection(){const id=$('gradeFieldSelect').value;if(id){$('assessmentId').value=id;await deleteAssessment()}}
-function printGrades(){showView('grades');window.print()}function bind(){initAndroidBackNavigation();initInstallPrompt();if(DEMO_MODE){$('editPin').hidden=true;$('lockNow').hidden=true;$('pinDialog').addEventListener('cancel',e=>{if(demoMustChangePin)e.preventDefault()})}
+function printGrades(){showView('grades');window.print()}
+function initLanguagePackControls(){
+ const api=window.GradebookLocalization,select=$('languageSelect'),file=$('languagePackFile'),status=$('languagePackStatus');
+ if(!api||!select||!file)return;
+ const options={compatibility:1};
+ const refresh=()=>{
+  const active=api.getActiveLanguage(localStorage,options);
+  const installed=api.listInstalledPacks(localStorage,options);
+  select.innerHTML='<option value="el">Ελληνικά (προεπιλογή)</option>'+installed.map(p=>'<option value="'+p.id.replace(/[^a-zA-Z0-9-]/g,'')+'">'+String(p.name).replace(/[&<>"']/g,'')+'</option>').join('');
+  if(!installed.some(p=>p.id===active)&&active!=='el')api.setActiveLanguage('el',localStorage,options);
+  select.value=api.getActiveLanguage(localStorage,options);
+  const pack=select.value==='el'?null:api.getPack(select.value,localStorage,options);
+  api.applyTextMessages(document,{},pack);
+ };
+ const apply=()=>{
+  const id=api.getActiveLanguage(localStorage,options);
+  const pack=id==='el'?null:api.getPack(id,localStorage,options);
+  api.applyTextMessages(document,{},pack);
+  document.documentElement.lang=id==='el'?'el':id;
+ };
+ try{refresh();apply()}catch(error){status.textContent=error.message||'Δεν ήταν δυνατή η φόρτωση των γλωσσικών ρυθμίσεων.'}
+ select.addEventListener('change',()=>{
+  try{api.setActiveLanguage(select.value,localStorage,options);apply();status.textContent='Η γλώσσα άλλαξε. Ορισμένα τμήματα παραμένουν στα Ελληνικά μέχρι να ολοκληρωθεί η μετάφραση.'}
+  catch(error){status.textContent=error.message}
+ });
+ $('installLanguagePack').addEventListener('click',()=>file.click());
+ file.addEventListener('change',async()=>{
+  const chosen=file.files&&file.files[0];if(!chosen)return;
+  try{
+   if(chosen.size>262144)throw Error('Το αρχείο υπερβαίνει το επιτρεπόμενο μέγεθος των 256 KB.');
+   const parsed=JSON.parse(await chosen.text());
+   const result=api.installPack(parsed,localStorage,options);
+   status.textContent='Εγκαταστάθηκε: '+result.name+' ('+result.id+'). Επίλεξέ το από τη λίστα.';
+   refresh();
+   select.value=result.id;
+   api.setActiveLanguage(result.id,localStorage,options);apply();
+  }catch(error){status.textContent=error.message||'Το γλωσσικό πακέτο δεν ήταν έγκυρο.'}
+  finally{file.value=''}
+ });
+}
+
+function bind(){initAndroidBackNavigation();initLanguagePackControls();initInstallPrompt();if(DEMO_MODE){$('editPin').hidden=true;$('lockNow').hidden=true;$('pinDialog').addEventListener('cancel',e=>{if(demoMustChangePin)e.preventDefault()})}
 $('mainNav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){showView(b.dataset.view);const more=$('mainNav').querySelector('.nav-more');if(more)more.classList.remove('is-open');$('mobileMore')?.setAttribute('aria-expanded','false')}});$('mobileMenuButton').addEventListener('click',openMobileMenu);$('closeMobileMenu').addEventListener('click',closeMobileMenu);$('mobileMenuOverlay').addEventListener('click',e=>{if(e.target===$('mobileMenuOverlay')){closeMobileMenu();return}const b=e.target.closest('[data-mobile-view]');if(b)showView(b.dataset.mobileView)});$('mobileMenuLock').addEventListener('click',()=>{closeMobileMenu();lock()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mobileMenuOverlay').hidden)closeMobileMenu()});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showView(b.dataset.goto));$('quickAdd').onclick=()=>openEvent();document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>({student:()=>openStudent(),assessment:openAssessment,event:()=>openEvent()}[b.dataset.action])());
 $('yearSelect').onchange=async e=>{state.activeYear=e.target.value;const{y}=activeObjects();state.activeClass=y?.classes[0]?.id||null;state.activeSubject=y?.classes[0]?.subjects[0]?.id||null;await save();renderAll()};$('classSelect').onchange=async e=>{state.activeClass=e.target.value;const{c}=activeObjects();state.activeSubject=c?.subjects[0]?.id||null;await save();renderAll()};$('subjectSelect').onchange=async e=>{state.activeSubject=e.target.value;await save();renderAll()};$('addYearQuick').onclick=addYear;$('addClassQuick').onclick=addClass;$('addSubjectQuick').onclick=addSubject;$('renameYearButton').onclick=renameYear;$('deleteYearButton').onclick=deleteYear;$('deleteClassButton').onclick=deleteClass;$('deleteSubjectButton').onclick=deleteSubject;$('renameClassButton').onclick=renameClass;$('renameClassForm').onsubmit=saveClassName;$('renameSubjectButton').onclick=renameSubject;$('renameSubjectForm').onsubmit=saveSubjectName;$('addYear').onclick=addYear;$('addClass').onclick=addClass;$('addSubject').onclick=addSubject;
 $('addStudent').onclick=()=>openStudent();$('studentSearch').oninput=renderStudents;$('studentForm').onsubmit=saveStudent;$('deleteStudent').onclick=deleteStudent;$('studentTable').onclick=e=>{const edit=e.target.closest('[data-edit-student]'),grades=e.target.closest('[data-open-grades]');if(edit)openStudent(edit.dataset.editStudent);if(grades){showView('grades');$('gradeFieldSelect').value=fields()[0]?.id||'';renderGrades()}const profile=e.target.closest('[data-open-profile]');if(profile)openStudentProfile(profile.dataset.openProfile)};
