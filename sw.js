@@ -1,8 +1,8 @@
 'use strict';
-const CACHE='school-gradebook-v2.8.1';
+const CACHE='school-gradebook-v2.8.2-beta.1';
 const CORE_ASSETS=[
-  './','./index.html','./styles.css?v=2.8.1',
-  './gradebook-core.js?v=2.8.1','./localization-core.js?v=2.8.1','./app.js?v=2.8.1','./locales/en.json',
+  './','./index.html','./styles.css?v=2.8.2-beta.1',
+  './gradebook-core.js?v=2.8.2-beta.1','./localization-core.js?v=2.8.2-beta.1','./app.js?v=2.8.2-beta.1','./locales/en.json',
   './manifest.webmanifest','./favicon.svg','./brand-symbol.svg','./version.json'
 ];
 const OPTIONAL_ASSETS=['./icon-192.png','./icon-512.png'];
