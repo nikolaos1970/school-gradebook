@@ -356,6 +356,7 @@ test('appearance presets persist on the device', async ({ browser }) => {
   await page.locator('#appearancePreset').selectOption('forest');
   await expect(page.locator('#menuColor')).toHaveValue('#173b32');
   await expect(page.locator('#chartOralColor')).toHaveValue('#239b83');
+  await expect(page.locator('#chartStudentAverageColor')).toHaveValue('#315b55');
   await page.reload();
   await page.locator('#pinInput').fill('123456');
   await page.locator('#lockSubmit').click();
