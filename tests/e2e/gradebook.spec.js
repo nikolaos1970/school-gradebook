@@ -435,6 +435,7 @@ test('mobile menu settings: repeated Android back keeps the authenticated app op
 });
 
 test('language settings install the English preview and switch back to Greek without touching grade data', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?demo=1');
   await page.locator('#pinInput').fill('123456');
   await page.locator('#lockSubmit').click();
